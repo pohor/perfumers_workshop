@@ -1,0 +1,60 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Inventory: <%= @inventory_item.ingredient.name %></h1>
+  <div>
+    <%= link_to "Edit", edit_inventory_item_path(@inventory_item), class: "btn btn-outline-primary" %>
+    <%= link_to "Back", inventory_items_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Ingredient</dt>
+          <dd class="col-sm-7"><%= link_to @inventory_item.ingredient.name, @inventory_item.ingredient %></dd>
+
+          <dt class="col-sm-5">Quantity</dt>
+          <dd class="col-sm-7"><strong><%= @inventory_item.quantity %></strong> <%= @inventory_item.unit %></dd>
+
+          <% if @inventory_item.supplier.present? %>
+            <dt class="col-sm-5">Supplier</dt>
+            <dd class="col-sm-7"><%= @inventory_item.supplier %></dd>
+          <% end %>
+
+          <% if @inventory_item.batch_number.present? %>
+            <dt class="col-sm-5">Batch Number</dt>
+            <dd class="col-sm-7"><%= @inventory_item.batch_number %></dd>
+          <% end %>
+
+          <% if @inventory_item.purchase_date %>
+            <dt class="col-sm-5">Purchase Date</dt>
+            <dd class="col-sm-7"><%= @inventory_item.purchase_date %></dd>
+          <% end %>
+
+          <% if @inventory_item.expiry_date %>
+            <dt class="col-sm-5">Expiry Date</dt>
+            <dd class="col-sm-7">
+              <%= @inventory_item.expiry_date %>
+              <% if @inventory_item.expiry_date < Date.current %>
+                <span class="badge bg-danger">Expired</span>
+              <% elsif @inventory_item.expiry_date < 30.days.from_now %>
+                <span class="badge bg-warning text-dark">Expiring soon</span>
+              <% end %>
+            </dd>
+          <% end %>
+
+          <% if @inventory_item.cost %>
+            <dt class="col-sm-5">Cost</dt>
+            <dd class="col-sm-7"><%= number_to_currency(@inventory_item.cost) %> <%= @inventory_item.cost_currency %></dd>
+          <% end %>
+
+          <% if @inventory_item.notes.present? %>
+            <dt class="col-sm-5">Notes</dt>
+            <dd class="col-sm-7"><%= @inventory_item.notes %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

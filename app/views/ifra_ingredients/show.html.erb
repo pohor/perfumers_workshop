@@ -1,0 +1,78 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1><%= @ifra_ingredient.name %></h1>
+  <%= link_to "Back to IFRA Reference", ifra_ingredients_path, class: "btn btn-outline-secondary" %>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <dl class="row mb-0">
+          <% if @ifra_ingredient.cas_number.present? %>
+            <dt class="col-sm-4">CAS Number</dt>
+            <dd class="col-sm-8"><code><%= @ifra_ingredient.cas_number %></code></dd>
+          <% end %>
+
+          <dt class="col-sm-4">Amendment</dt>
+          <dd class="col-sm-8"><%= @ifra_ingredient.amendment %></dd>
+
+          <% if @ifra_ingredient.notes.present? %>
+            <dt class="col-sm-4">Notes</dt>
+            <dd class="col-sm-8"><%= @ifra_ingredient.notes %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 class="mb-3">IFRA Limits by Category</h3>
+
+<div class="table-responsive">
+  <table class="table table-bordered">
+    <thead class="table-dark">
+      <tr>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Restriction</th>
+        <th>Max %</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% (1..11).each do |cat| %>
+        <% limit = @ifra_limits.find { |l| l.category == cat } %>
+        <tr>
+          <td><strong><%= cat %></strong></td>
+          <td><%= IfraIngredient.category_name(cat) %></td>
+          <td>
+            <% if limit %>
+              <% case limit.restriction_type %>
+              <% when "prohibition" %>
+                <span class="badge bg-danger">Prohibited</span>
+              <% when "restriction" %>
+                <span class="badge bg-warning text-dark">Restricted</span>
+              <% when "specification" %>
+                <span class="badge bg-info">Specification</span>
+              <% when "no_restriction" %>
+                <span class="badge bg-success">No restriction</span>
+              <% end %>
+            <% else %>
+              <span class="text-muted">No data</span>
+            <% end %>
+          </td>
+          <td>
+            <% if limit&.max_percentage %>
+              <strong><%= limit.max_percentage %>%</strong>
+            <% elsif limit&.prohibition? %>
+              <span class="text-danger">0%</span>
+            <% else %>
+              <span class="text-muted">-</span>
+            <% end %>
+          </td>
+          <td><%= limit&.notes %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

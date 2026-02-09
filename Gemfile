@@ -17,6 +17,15 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
+# Authentication [https://github.com/heartcombo/devise]
+gem "devise", "~> 4.9"
+
+# Pagination [https://github.com/ddnexus/pagy]
+gem "pagy", "~> 9.0"
+
+# Search/filtering [https://github.com/activerecord-hackery/ransack]
+gem "ransack", "~> 4.2"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 

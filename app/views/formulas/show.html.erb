@@ -1,0 +1,190 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1>
+      <%= @formula.name %>
+      <span class="badge bg-<%= @formula.draft? ? 'secondary' : @formula.active? ? 'success' : 'warning' %> fs-6">
+        <%= @formula.status.humanize %>
+      </span>
+      <span class="badge bg-dark fs-6">v<%= @formula.version %></span>
+    </h1>
+  </div>
+  <div class="d-flex gap-2">
+    <%= link_to "Edit", edit_formula_path(@formula), class: "btn btn-outline-primary" %>
+    <%= button_to "Duplicate", duplicate_formula_path(@formula), method: :post, class: "btn btn-outline-info" %>
+    <% if @formula.ifra_category.present? %>
+      <%= link_to "IFRA Check", compliance_formula_path(@formula), class: "btn btn-outline-warning" %>
+    <% end %>
+    <%= link_to "Back", formulas_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<% if @formula.description.present? %>
+  <p class="lead text-muted mb-4"><%= @formula.description %></p>
+<% end %>
+
+<%# Formula metadata %>
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Total Volume</h6>
+        <p class="card-text h4"><%= @formula.total_volume_ml ? "#{@formula.total_volume_ml} ml" : "Not set" %></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Calculated Volume</h6>
+        <p class="card-text h4"><%= number_with_precision(@calculator.total_ml, precision: 2) %> ml</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Total Weight</h6>
+        <p class="card-text h4"><%= number_with_precision(@calculator.total_grams, precision: 2) %> g</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">IFRA Category</h6>
+        <p class="card-text h4"><%= @formula.ifra_category ? "#{@formula.ifra_category}" : "Not set" %></p>
+        <% if @formula.ifra_category %>
+          <small class="text-muted"><%= IfraIngredient.category_name(@formula.ifra_category) %></small>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Ingredients table %>
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Ingredients (<%= @formula_ingredients.count %>)</h5>
+  </div>
+  <div class="card-body">
+    <% if @formula_ingredients.any? %>
+      <% percentages = @calculator.ingredient_percentages %>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th>Amount</th>
+              <th>ml</th>
+              <th>Drops</th>
+              <th>Grams</th>
+              <th>%</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @formula_ingredients.each do |fi| %>
+              <% pct_data = percentages[fi.id] || {} %>
+              <tr>
+                <td><%= link_to fi.ingredient.name, fi.ingredient %></td>
+                <td><strong><%= fi.amount %> <%= fi.unit %></strong></td>
+                <td><%= number_with_precision(pct_data[:ml], precision: 2) %></td>
+                <td><%= number_with_precision(pct_data[:drops], precision: 1) %></td>
+                <td><%= number_with_precision(pct_data[:grams], precision: 2) %></td>
+                <td><strong><%= number_with_precision(pct_data[:percentage], precision: 2) %>%</strong></td>
+                <td>
+                  <% if fi.role %>
+                    <span class="badge bg-secondary"><%= fi.role.humanize %></span>
+                  <% end %>
+                </td>
+                <td>
+                  <%= button_to "Remove", formula_formula_ingredient_path(@formula, fi),
+                      method: :delete, class: "btn btn-sm btn-outline-danger",
+                      data: { turbo_confirm: "Remove this ingredient?" } %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot class="table-light">
+            <tr>
+              <td><strong>Totals</strong></td>
+              <td></td>
+              <td><strong><%= number_with_precision(@calculator.total_ml, precision: 2) %></strong></td>
+              <td><strong><%= number_with_precision(@calculator.total_drops, precision: 1) %></strong></td>
+              <td><strong><%= number_with_precision(@calculator.total_grams, precision: 2) %></strong></td>
+              <td><strong>100%</strong></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0">No ingredients yet. Add your first ingredient below.</p>
+    <% end %>
+  </div>
+</div>
+
+<%# Add ingredient form %>
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="mb-0">Add Ingredient</h5>
+  </div>
+  <div class="card-body">
+    <%= form_with(model: [@formula, FormulaIngredient.new], class: "row g-3") do |f| %>
+      <div class="col-md-3">
+        <%= f.label :ingredient_id, "Ingredient", class: "form-label" %>
+        <%= f.collection_select :ingredient_id, Ingredient.order(:name), :id, :name,
+            { prompt: "Select ingredient" }, class: "form-select", required: true %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :amount, class: "form-label" %>
+        <%= f.number_field :amount, class: "form-control", step: 0.0001, min: 0, required: true %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :unit, class: "form-label" %>
+        <%= f.select :unit, FormulaIngredient.units.keys.map { |k| [k, k] }, {}, class: "form-select", required: true %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :role, class: "form-label" %>
+        <%= f.select :role, FormulaIngredient.roles.keys.map { |k| [k.humanize, k] },
+            { include_blank: "Optional" }, class: "form-select" %>
+      </div>
+      <div class="col-md-2">
+        <%= f.label :notes, class: "form-label" %>
+        <%= f.text_field :notes, class: "form-control", placeholder: "Optional" %>
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <%= f.submit "Add", class: "btn btn-primary w-100" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%# Version history %>
+<% if @formula.parent || @formula.versions.any? %>
+  <div class="card">
+    <div class="card-header">
+      <h5 class="mb-0">Version History</h5>
+    </div>
+    <div class="card-body">
+      <ul class="list-group list-group-flush">
+        <% if @formula.parent %>
+          <li class="list-group-item">
+            <%= link_to "v#{@formula.parent.version} - #{@formula.parent.name}", @formula.parent %>
+            <span class="badge bg-secondary">parent</span>
+          </li>
+        <% end %>
+        <li class="list-group-item active">
+          v<%= @formula.version %> - <%= @formula.name %> <span class="badge bg-light text-dark">current</span>
+        </li>
+        <% @formula.versions.order(version: :desc).each do |version| %>
+          <li class="list-group-item">
+            <%= link_to "v#{version.version} - #{version.name}", version %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,74 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Scent Notes</h1>
+  <%= link_to "New Scent Note", new_scent_note_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <%= form_tag scent_notes_path, method: :get, class: "row g-3" do %>
+      <div class="col-md-4">
+        <%= text_field_tag :search, params[:search], class: "form-control", placeholder: "Search by name..." %>
+      </div>
+      <div class="col-md-3">
+        <%= select_tag :scent_family,
+          options_for_select([["All Families", ""]] + ScentNote.scent_families.keys.map { |k| [k.humanize, k] }, params[:scent_family]),
+          class: "form-select" %>
+      </div>
+      <div class="col-md-3">
+        <%= select_tag :note_type,
+          options_for_select([["All Types", ""]] + ScentNote.note_types.keys.map { |k| [k.humanize, k] }, params[:note_type]),
+          class: "form-select" %>
+      </div>
+      <div class="col-md-2">
+        <%= submit_tag "Filter", class: "btn btn-outline-secondary w-100" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped table-hover">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Scent Family</th>
+        <th>Note Type</th>
+        <th>Intensity</th>
+        <th>Characteristics</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @scent_notes.each do |scent_note| %>
+        <tr>
+          <td><%= link_to scent_note.name, scent_note %></td>
+          <td><span class="badge bg-secondary"><%= scent_note.scent_family.humanize %></span></td>
+          <td>
+            <span class="badge badge-<%= scent_note.note_type %>"><%= scent_note.note_type.humanize %></span>
+          </td>
+          <td>
+            <% if scent_note.intensity.present? %>
+              <small class="text-muted"><%= scent_note.intensity.humanize %></small>
+            <% end %>
+          </td>
+          <td>
+            <% scent_note.characteristics_list.first(3).each do |char| %>
+              <span class="badge bg-light text-dark border"><%= char %></span>
+            <% end %>
+          </td>
+          <td>
+            <%= link_to "View", scent_note_path(scent_note), class: "btn btn-sm btn-outline-secondary" %>
+            <%= link_to "Edit", edit_scent_note_path(scent_note), class: "btn btn-sm btn-outline-primary" %>
+            <%= button_to "Delete", scent_note_path(scent_note), method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                data: { turbo_confirm: "Are you sure?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @scent_notes.empty? %>
+  <p class="text-center text-muted">No scent notes found. <%= link_to "Add your first scent note", new_scent_note_path %>.</p>
+<% end %>

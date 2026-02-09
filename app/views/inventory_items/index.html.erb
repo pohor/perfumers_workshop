@@ -1,0 +1,80 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>Inventory</h1>
+  <%= link_to "Add Inventory Item", new_inventory_item_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <%= form_tag inventory_items_path, method: :get, class: "d-flex gap-2" do %>
+          <%= hidden_field_tag :filter, params[:filter] %>
+          <%= text_field_tag :search, params[:search], class: "form-control", placeholder: "Search by ingredient name..." %>
+          <%= submit_tag "Search", class: "btn btn-outline-secondary" %>
+        <% end %>
+      </div>
+      <div class="col-md-6">
+        <div class="btn-group" role="group">
+          <%= link_to "All", inventory_items_path(search: params[:search]), class: "btn btn-outline-secondary #{params[:filter].blank? ? 'active' : ''}" %>
+          <%= link_to "Low Stock", inventory_items_path(filter: "low_stock", search: params[:search]), class: "btn btn-outline-warning #{params[:filter] == 'low_stock' ? 'active' : ''}" %>
+          <%= link_to "Expiring Soon", inventory_items_path(filter: "expiring_soon", search: params[:search]), class: "btn btn-outline-danger #{params[:filter] == 'expiring_soon' ? 'active' : ''}" %>
+          <%= link_to "Expired", inventory_items_path(filter: "expired", search: params[:search]), class: "btn btn-outline-dark #{params[:filter] == 'expired' ? 'active' : ''}" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped table-hover">
+    <thead>
+      <tr>
+        <th>Ingredient</th>
+        <th>Quantity</th>
+        <th>Supplier</th>
+        <th>Batch</th>
+        <th>Purchase Date</th>
+        <th>Expiry Date</th>
+        <th>Cost</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @inventory_items.each do |item| %>
+        <tr class="<%= 'expired' if item.expiry_date && item.expiry_date < Date.current %> <%= 'low-stock' if item.quantity > 0 && item.quantity < 10 %>">
+          <td><%= link_to item.ingredient.name, item.ingredient %></td>
+          <td>
+            <strong><%= item.quantity %></strong> <%= item.unit %>
+            <% if item.quantity.zero? %>
+              <span class="badge bg-danger">Out of stock</span>
+            <% end %>
+          </td>
+          <td><%= item.supplier %></td>
+          <td><%= item.batch_number %></td>
+          <td><%= item.purchase_date %></td>
+          <td>
+            <%= item.expiry_date %>
+            <% if item.expiry_date %>
+              <% if item.expiry_date < Date.current %>
+                <span class="badge bg-danger">Expired</span>
+              <% elsif item.expiry_date < 30.days.from_now %>
+                <span class="badge bg-warning text-dark">Expiring soon</span>
+              <% end %>
+            <% end %>
+          </td>
+          <td><%= item.cost ? number_to_currency(item.cost) : "-" %></td>
+          <td>
+            <%= link_to "Edit", edit_inventory_item_path(item), class: "btn btn-sm btn-outline-primary" %>
+            <%= button_to "Delete", inventory_item_path(item), method: :delete,
+                class: "btn btn-sm btn-outline-danger",
+                data: { turbo_confirm: "Are you sure?" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if @inventory_items.empty? %>
+  <p class="text-center text-muted">No inventory items found. <%= link_to "Add your first inventory item", new_inventory_item_path %>.</p>
+<% end %>

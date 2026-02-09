@@ -1,0 +1,175 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1><%= @scent_note.name %></h1>
+  <div>
+    <%= link_to "Edit", edit_scent_note_path(@scent_note), class: "btn btn-outline-primary" %>
+    <%= link_to "Back", scent_notes_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<div class="row">
+  <%# LEFT COLUMN: Donut + Properties %>
+  <div class="col-md-4">
+    <%# ABC Donut Chart %>
+    <% if @scent_note.abc_profile.present? %>
+      <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0">ABC Profile</h5></div>
+        <div class="card-body text-center"
+             data-controller="donut-chart"
+             data-donut-chart-profile-value="<%= @scent_note.abc_profile.to_json %>">
+        </div>
+      </div>
+    <% end %>
+
+    <%# Properties Card %>
+    <div class="card mb-3">
+      <div class="card-header"><h5 class="mb-0">Properties</h5></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Scent Family</dt>
+          <dd class="col-sm-7"><span class="badge bg-secondary"><%= @scent_note.scent_family.humanize %></span></dd>
+
+          <dt class="col-sm-5">Note Type</dt>
+          <dd class="col-sm-7"><span class="badge badge-<%= @scent_note.note_type %>"><%= @scent_note.note_type.humanize %></span></dd>
+
+          <% if @scent_note.cas_number.present? %>
+            <dt class="col-sm-5">CAS Number</dt>
+            <dd class="col-sm-7"><code><%= @scent_note.cas_number %></code></dd>
+          <% end %>
+
+          <% if @scent_note.volatility.present? %>
+            <dt class="col-sm-5">Volatility</dt>
+            <dd class="col-sm-7">
+              <% vol_level = { "low_volatility" => 1, "medium_volatility" => 2, "high_volatility" => 3 }[@scent_note.volatility] || 0 %>
+              <% 3.times do |i| %>
+                <i class="bi bi-droplet-fill <%= i < vol_level ? 'text-primary' : 'text-muted opacity-25' %>"></i>
+              <% end %>
+              <small class="text-muted ms-1"><%= @scent_note.volatility.humanize %></small>
+            </dd>
+          <% end %>
+
+          <% if @scent_note.longevity.present? %>
+            <dt class="col-sm-5">Longevity</dt>
+            <dd class="col-sm-7">
+              <% lon_level = { "short_longevity" => 1, "medium_longevity" => 2, "long_longevity" => 3, "very_long_longevity" => 4 }[@scent_note.longevity] || 0 %>
+              <% 4.times do |i| %>
+                <i class="bi bi-clock-fill <%= i < lon_level ? 'text-success' : 'text-muted opacity-25' %>"></i>
+              <% end %>
+              <small class="text-muted ms-1"><%= @scent_note.longevity.humanize %></small>
+            </dd>
+          <% end %>
+
+          <% if @scent_note.intensity.present? %>
+            <dt class="col-sm-5">Intensity</dt>
+            <dd class="col-sm-7">
+              <% int_level = { "soft" => 1, "moderate" => 2, "strong" => 3, "powerful" => 4 }[@scent_note.intensity] || 0 %>
+              <% 4.times do |i| %>
+                <i class="bi bi-soundwave <%= i < int_level ? 'text-warning' : 'text-muted opacity-25' %>"></i>
+              <% end %>
+              <small class="text-muted ms-1"><%= @scent_note.intensity.humanize %></small>
+            </dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <%# Origin & Extraction %>
+    <% if @scent_note.origin.present? || @scent_note.extraction_method.present? %>
+      <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0">Origin & Extraction</h5></div>
+        <div class="card-body">
+          <% if @scent_note.origin.present? %>
+            <p class="mb-1"><strong>Origin:</strong> <%= @scent_note.origin %></p>
+          <% end %>
+          <% if @scent_note.extraction_method.present? %>
+            <p class="mb-0"><strong>Extraction:</strong> <%= @scent_note.extraction_method %></p>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <%# RIGHT COLUMN: Olfactive details %>
+  <div class="col-md-8">
+    <%# Olfactive Profile %>
+    <% if @scent_note.olfactive_profile.present? || @scent_note.characteristics.present? %>
+      <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0">Olfactive Profile</h5></div>
+        <div class="card-body">
+          <% if @scent_note.olfactive_profile.present? %>
+            <p><%= @scent_note.olfactive_profile %></p>
+          <% end %>
+          <% if @scent_note.characteristics.present? %>
+            <div>
+              <% @scent_note.characteristics_list.each do |char| %>
+                <span class="badge bg-light text-dark border me-1 mb-1"><%= char %></span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @scent_note.description.present? %>
+      <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0">Description</h5></div>
+        <div class="card-body"><%= @scent_note.description %></div>
+      </div>
+    <% end %>
+
+    <% if @scent_note.synonyms.present? %>
+      <p><strong>Also known as:</strong> <em><%= @scent_note.synonyms %></em></p>
+    <% end %>
+
+    <%# Blending Tip %>
+    <% if @scent_note.blending_tip.present? %>
+      <div class="card mb-3 border-info">
+        <div class="card-header bg-info bg-opacity-10"><h5 class="mb-0"><i class="bi bi-lightbulb me-1"></i>Blending Tip</h5></div>
+        <div class="card-body"><%= @scent_note.blending_tip %></div>
+      </div>
+    <% end %>
+
+    <%# Common Pairings %>
+    <% pairings = @scent_note.all_pairings_with_details %>
+    <% if pairings.any? %>
+      <div class="card mb-3">
+        <div class="card-header"><h5 class="mb-0">Common Pairings</h5></div>
+        <div class="card-body">
+          <div class="row">
+            <% pairings.each do |pairing| %>
+              <div class="col-md-6 mb-2">
+                <div class="d-flex align-items-start p-2 border rounded">
+                  <div>
+                    <%= link_to pairing[:note].name, scent_note_path(pairing[:note]), class: "fw-bold text-decoration-none" %>
+                    <span class="badge bg-<%= { 'complementary' => 'success', 'contrasting' => 'warning', 'bridging' => 'info', 'enhancing' => 'primary' }[pairing[:harmony_type]] || 'secondary' %> ms-1"><%= pairing[:harmony_type]&.humanize %></span>
+                    <% if pairing[:notes].present? %>
+                      <br><small class="text-muted"><%= pairing[:notes] %></small>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <%# Linked Ingredients %>
+    <div class="card mb-3">
+      <div class="card-header"><h5 class="mb-0">Linked Ingredients</h5></div>
+      <div class="card-body">
+        <% if @scent_note.ingredients.any? %>
+          <ul class="list-group list-group-flush">
+            <% @scent_note.ingredients.each do |ingredient| %>
+              <li class="list-group-item">
+                <%= link_to ingredient.name, ingredient %>
+                <span class="badge bg-secondary"><%= ingredient.ingredient_type.humanize %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-muted mb-0">No ingredients linked to this scent note yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

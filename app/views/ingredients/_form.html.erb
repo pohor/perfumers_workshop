@@ -1,0 +1,94 @@
+<%= form_with(model: ingredient, class: "needs-validation") do |f| %>
+  <% if ingredient.errors.any? %>
+    <div class="alert alert-danger">
+      <h5><%= pluralize(ingredient.errors.count, "error") %> prevented this ingredient from being saved:</h5>
+      <ul class="mb-0">
+        <% ingredient.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", required: true %>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= f.label :ingredient_type, class: "form-label" %>
+      <%= f.select :ingredient_type,
+        Ingredient.ingredient_types.keys.map { |k| [k.humanize, k] },
+        { prompt: "Select a type" },
+        class: "form-select", required: true %>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <%= f.label :cas_number, "CAS Number", class: "form-label" %>
+      <%= f.text_field :cas_number, class: "form-control", placeholder: "e.g., 78-70-6" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <%= f.label :dilution_percent, "Dilution %", class: "form-label" %>
+      <%= f.number_field :dilution_percent, class: "form-control", step: 0.01, min: 0.01, max: 100 %>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <%= f.label :specific_gravity, class: "form-label" %>
+      <%= f.number_field :specific_gravity, class: "form-control", step: 0.0001, min: 0.0001 %>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <%= f.label :supplier, class: "form-label" %>
+      <%= f.text_field :supplier, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= f.label :cost_per_unit, "Cost per Unit", class: "form-label" %>
+      <%= f.number_field :cost_per_unit, class: "form-control", step: 0.01, min: 0 %>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <%= f.label :cost_unit, "Cost Unit", class: "form-label" %>
+      <%= f.select :cost_unit, ["ml", "g", "oz", "kg", "lb"], {}, class: "form-select" %>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description, class: "form-label" %>
+    <%= f.text_area :description, class: "form-control", rows: 3 %>
+  </div>
+
+  <% if ScentNote.any? %>
+    <div class="mb-3">
+      <label class="form-label">Scent Notes</label>
+      <div class="row">
+        <% ScentNote.order(:name).group_by(&:note_type).each do |type, notes| %>
+          <div class="col-md-4">
+            <h6><%= type.humanize %> Notes</h6>
+            <% notes.each do |note| %>
+              <div class="form-check">
+                <%= check_box_tag "ingredient[scent_note_ids][]", note.id,
+                  ingredient.scent_note_ids.include?(note.id),
+                  class: "form-check-input", id: "note_#{note.id}" %>
+                <label class="form-check-label" for="note_<%= note.id %>">
+                  <%= note.name %> <small class="text-muted">(<%= note.scent_family.humanize %>)</small>
+                </label>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", ingredients_path, class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>

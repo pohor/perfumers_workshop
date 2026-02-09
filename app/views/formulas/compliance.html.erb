@@ -1,0 +1,73 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1>IFRA Compliance: <%= @formula.name %></h1>
+  <%= link_to "Back to Formula", @formula, class: "btn btn-outline-secondary" %>
+</div>
+
+<% unless @formula.ifra_category %>
+  <div class="alert alert-warning">
+    No IFRA category set for this formula. <%= link_to "Edit formula", edit_formula_path(@formula) %> to set one.
+  </div>
+<% else %>
+  <div class="alert alert-info">
+    Checking against IFRA Category <%= @formula.ifra_category %>: <strong><%= IfraIngredient.category_name(@formula.ifra_category) %></strong>
+  </div>
+
+  <% percentages = @calculator.ingredient_percentages %>
+
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead class="table-dark">
+        <tr>
+          <th>Ingredient</th>
+          <th>CAS Number</th>
+          <th>Amount in Formula</th>
+          <th>Percentage</th>
+          <th>IFRA Limit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @formula_ingredients.each do |fi| %>
+          <% pct_data = percentages[fi.id] || {} %>
+          <% actual_pct = pct_data[:percentage] || 0 %>
+          <% ifra_ing = IfraIngredient.find_by(cas_number: fi.ingredient.cas_number) if fi.ingredient.cas_number.present? %>
+          <% ifra_limit = ifra_ing&.ifra_limits&.find_by(category: @formula.ifra_category) %>
+          <tr>
+            <td><%= fi.ingredient.name %></td>
+            <td><code><%= fi.ingredient.cas_number || "N/A" %></code></td>
+            <td><%= fi.amount %> <%= fi.unit %></td>
+            <td><%= number_with_precision(actual_pct, precision: 4) %>%</td>
+            <td>
+              <% if ifra_limit %>
+                <% if ifra_limit.prohibition? %>
+                  <span class="text-danger">Prohibited</span>
+                <% elsif ifra_limit.no_restriction? %>
+                  <span class="text-success">No limit</span>
+                <% elsif ifra_limit.max_percentage %>
+                  <%= ifra_limit.max_percentage %>%
+                <% end %>
+              <% else %>
+                <span class="text-muted">No IFRA data</span>
+              <% end %>
+            </td>
+            <td>
+              <% if ifra_limit.nil? %>
+                <span class="badge bg-secondary">Unchecked</span>
+              <% elsif ifra_limit.prohibition? %>
+                <span class="badge bg-danger">PROHIBITED</span>
+              <% elsif ifra_limit.no_restriction? %>
+                <span class="badge bg-success">Pass</span>
+              <% elsif ifra_limit.max_percentage && actual_pct > ifra_limit.max_percentage.to_f %>
+                <span class="badge bg-danger">Exceeds limit</span>
+              <% elsif ifra_limit.specification? %>
+                <span class="badge bg-warning text-dark">Specification required</span>
+              <% else %>
+                <span class="badge bg-success">Pass</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
