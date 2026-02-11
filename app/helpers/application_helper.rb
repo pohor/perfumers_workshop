@@ -27,15 +27,32 @@ module ApplicationHelper
     "background:#{color[:bg]};color:#{color[:text]}"
   end
 
-  # Clickable characteristic tag that filters the scent notes index
+  # Clickable characteristic tag that adds to the characteristics[] filter
   def char_tag_link(characteristic)
-    link_to characteristic, scent_notes_path(request.query_parameters.merge(characteristic: characteristic)),
-      class: "char-tag", style: char_tag_style(characteristic)
+    current_chars = Array(params[:characteristics])
+    if current_chars.include?(characteristic)
+      # Already active — link removes it
+      new_chars = current_chars - [characteristic]
+      new_params = request.query_parameters.except("characteristics")
+      new_params["characteristics"] = new_chars if new_chars.any?
+      link_to characteristic, scent_notes_path(new_params),
+        class: "char-tag char-tag-active", style: char_tag_style(characteristic)
+    else
+      new_chars = current_chars + [characteristic]
+      link_to characteristic, scent_notes_path(request.query_parameters.merge("characteristics" => new_chars)),
+        class: "char-tag", style: char_tag_style(characteristic)
+    end
+  end
+
+  # Build a scent_notes_path that merges a new filter with existing query params
+  def scent_filter_path(new_params)
+    scent_notes_path(request.query_parameters.merge(new_params))
   end
 
   # Helpers to check if a scent note filter is currently active
   def scent_filter_active?
-    %i[scent_family note_type volatility longevity intensity characteristic].any? { |k| params[k].present? }
+    %i[scent_family note_type volatility longevity intensity].any? { |k| params[k].present? } ||
+      Array(params[:characteristics]).any?
   end
 
   # Fragrance wheel ordering — adjacent families are olfactively related

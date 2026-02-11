@@ -759,6 +759,12 @@ a.pw-metric:hover {
   letter-spacing: 0.01em;
 }
 
+/* Active characteristic tag (already selected) */
+a.char-tag-active {
+  outline: 2px solid var(--pw-accent);
+  outline-offset: -1px;
+}
+
 /* Clickable tags & badges */
 a.char-tag,
 a.badge,

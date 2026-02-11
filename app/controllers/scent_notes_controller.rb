@@ -8,7 +8,11 @@ class ScentNotesController < ApplicationController
     scent_notes = scent_notes.where(volatility: params[:volatility]) if params[:volatility].present?
     scent_notes = scent_notes.where(longevity: params[:longevity]) if params[:longevity].present?
     scent_notes = scent_notes.where(intensity: params[:intensity]) if params[:intensity].present?
-    scent_notes = scent_notes.where("characteristics LIKE ?", "%#{params[:characteristic]}%") if params[:characteristic].present?
+    if params[:characteristics].present?
+      Array(params[:characteristics]).each do |char|
+        scent_notes = scent_notes.where("characteristics LIKE ?", "%#{char}%")
+      end
+    end
     scent_notes = scent_notes.where("name LIKE ?", "%#{params[:search]}%") if params[:search].present?
     @pagy, @scent_notes = pagy(scent_notes)
   end
