@@ -1,5 +1,6 @@
 class IfraIngredient < ApplicationRecord
   has_many :ifra_limits, dependent: :destroy
+  has_many :scent_notes
 
   validates :name, presence: true
   validates :amendment, presence: true

@@ -245,16 +245,28 @@ SCENT_NOTES_DATA = [
 
   # ============= FRESH/GREEN - TOP NOTES =============
   {
-    name: "Mint", scent_family: :fresh, note_type: :top, cas_number: "8006-90-4",
-    description: "Cool, sharp, invigorating",
+    name: "Peppermint", scent_family: :fresh, note_type: :top, cas_number: "8006-90-4",
+    description: "Intensely cool, camphoraceous, sharp mentholic freshness",
     volatility: :high_volatility, longevity: :short_longevity, intensity: :strong,
-    olfactive_profile: "Intensely cool and refreshing with a sharp, clean mentholic quality. Peppermint is more intense and camphoraceous, while spearmint is sweeter and greener. The cooling effect is immediate and unmistakable.",
-    characteristics: "cool, mentholic, refreshing, sharp, clean, invigorating",
-    synonyms: "Peppermint, Spearmint, Menthe",
-    origin: "Mentha piperita (peppermint), M. spicata (spearmint), USA, India",
+    olfactive_profile: "Intensely cool and refreshing with a sharp, clean mentholic bite. More camphoraceous and medicinal than spearmint. The high menthol content creates an immediate, almost icy cooling sensation. A powerhouse ingredient that must be used with restraint.",
+    characteristics: "cool, mentholic, camphoraceous, sharp, icy, medicinal, refreshing",
+    synonyms: "Mentha piperita, Menthe Poivrée",
+    origin: "Mentha piperita, USA (Pacific Northwest, Midwest), India",
     extraction_method: "Steam distillation of aerial parts",
-    blending_tip: "Use sparingly — a little creates freshness, too much overwhelms. Spearmint is better for fine fragrance (less harsh). Pairs with lavender for aromatic freshness. Essential in fougere compositions alongside coumarin.",
-    abc_profile: { "fresh" => 70, "green" => 20, "spicy" => 10 }
+    blending_tip: "Use very sparingly — a trace creates bracing freshness, too much overwhelms everything. Essential in fougere compositions alongside coumarin and lavender. Works in small doses with chocolate and vanilla for gourmand twists.",
+    abc_profile: { "fresh" => 75, "green" => 15, "spicy" => 10 }
+  },
+  {
+    name: "Spearmint", scent_family: :fresh, note_type: :top, cas_number: "8008-79-5",
+    description: "Sweet, green, gently cool herbal mint",
+    volatility: :high_volatility, longevity: :short_longevity, intensity: :moderate,
+    olfactive_profile: "Sweeter and greener than peppermint with a gentler cooling effect. The carvone-rich character provides a naturally sweet, herbal-minty quality without the harsh menthol bite. More refined and versatile for fine fragrance than peppermint.",
+    characteristics: "sweet, green, cool, herbal, gentle, fresh, leafy",
+    synonyms: "Mentha spicata, Garden Mint, Menthe Verte",
+    origin: "Mentha spicata, USA, Mediterranean, India",
+    extraction_method: "Steam distillation of aerial parts",
+    blending_tip: "The perfumer's mint — sweeter and less aggressive than peppermint. Better suited for fine fragrance. Pairs beautifully with lavender, basil, and green tea. Excellent in fresh aromatic and green compositions.",
+    abc_profile: { "fresh" => 60, "green" => 30, "spicy" => 10 }
   },
   {
     name: "Eucalyptus", scent_family: :fresh, note_type: :top, cas_number: "8000-48-4",

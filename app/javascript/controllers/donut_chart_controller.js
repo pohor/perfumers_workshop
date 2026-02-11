@@ -2,23 +2,29 @@ import { Controller } from "@hotwired/stimulus"
 
 // ABC Scent Family color palette
 const FAMILY_COLORS = {
-  citrus:   "#F4C430",
-  floral:   "#E88CB4",
-  woody:    "#8B6914",
-  fresh:    "#5BC0BE",
+  citrus: "#F4C430",
+  floral: "#E88CB4",
+  woody: "#8B6914",
+  fresh: "#5BC0BE",
   oriental: "#D4763A",
-  fougere:  "#4A7C59",
-  chypre:   "#7B8B3A",
+  fougere: "#4A7C59",
+  chypre: "#7B8B3A",
   gourmand: "#C4485B",
-  aquatic:  "#3A7BD5",
-  green:    "#6ABE45",
-  spicy:    "#D44B22",
-  musk:     "#B8A0C8",
-  amber:    "#C8963A"
+  aquatic: "#3A7BD5",
+  green: "#6ABE45",
+  spicy: "#D44B22",
+  musk: "#B8A0C8",
+  amber: "#C8963A"
 }
 
 export default class extends Controller {
-  static values = { profile: Object, size: { type: Number, default: 180 } }
+  static values = {
+    profile: Object,
+    size: { type: Number, default: 180 },
+    title: { type: String, default: "ABC" },
+    subtitle: { type: String, default: "Profile" },
+    unit: { type: String, default: "%" }
+  }
 
   connect() {
     this.draw()
@@ -60,8 +66,8 @@ export default class extends Controller {
     svg += `<circle cx="${cx}" cy="${cy}" r="${innerR}" fill="white" />`
 
     // Center label
-    svg += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" class="donut-center-label" font-size="11" font-weight="bold" fill="#333">ABC</text>`
-    svg += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" class="donut-center-sub" font-size="9" fill="#777">Profile</text>`
+    svg += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" class="donut-center-label" font-size="11" font-weight="bold" fill="#333">${this.titleValue}</text>`
+    svg += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" class="donut-center-sub" font-size="9" fill="#777">${this.subtitleValue}</text>`
 
     svg += `</svg>`
 
@@ -70,15 +76,23 @@ export default class extends Controller {
     entries.forEach(([family, value]) => {
       const color = FAMILY_COLORS[family] || "#999"
       const label = family.charAt(0).toUpperCase() + family.slice(1)
-      legend += `<div class="donut-legend-item d-flex align-items-center mb-1">
+      legend += `<a href="/scent_notes?scent_family=${family}" class="donut-legend-item d-flex align-items-center mb-1">
         <span class="donut-legend-swatch me-2" style="background:${color};width:12px;height:12px;border-radius:2px;display:inline-block;flex-shrink:0"></span>
         <span class="small">${label}</span>
-        <span class="small text-muted ms-auto fw-bold">${value}%</span>
-      </div>`
+        <span class="small text-muted ms-auto fw-bold">${value}${this.unitValue}</span>
+      </a>`
     })
     legend += `</div>`
 
     this.element.innerHTML = svg + legend
+
+    // Make donut segments clickable
+    this.element.querySelectorAll(".donut-segment").forEach(seg => {
+      seg.style.cursor = "pointer"
+      seg.addEventListener("click", () => {
+        window.location.href = `/scent_notes?scent_family=${seg.dataset.family}`
+      })
+    })
   }
 
   arcPath(cx, cy, outerR, innerR, startAngle, endAngle) {
@@ -86,9 +100,9 @@ export default class extends Controller {
     const cos = Math.cos, sin = Math.sin
 
     const startOuter = { x: cx + outerR * cos(toRad(startAngle)), y: cy + outerR * sin(toRad(startAngle)) }
-    const endOuter   = { x: cx + outerR * cos(toRad(endAngle)),   y: cy + outerR * sin(toRad(endAngle)) }
-    const startInner = { x: cx + innerR * cos(toRad(endAngle)),   y: cy + innerR * sin(toRad(endAngle)) }
-    const endInner   = { x: cx + innerR * cos(toRad(startAngle)), y: cy + innerR * sin(toRad(startAngle)) }
+    const endOuter = { x: cx + outerR * cos(toRad(endAngle)), y: cy + outerR * sin(toRad(endAngle)) }
+    const startInner = { x: cx + innerR * cos(toRad(endAngle)), y: cy + innerR * sin(toRad(endAngle)) }
+    const endInner = { x: cx + innerR * cos(toRad(startAngle)), y: cy + innerR * sin(toRad(startAngle)) }
 
     const largeArc = (endAngle - startAngle) > 180 ? 1 : 0
 

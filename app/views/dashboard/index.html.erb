@@ -1,67 +1,187 @@
-<h1 class="mb-4">Dashboard</h1>
+<div class="page-header d-flex justify-content-between align-items-center">
+  <h1>Dashboard</h1>
+  <span class="text-muted" style="font-size: 0.8rem;">Welcome back, <strong><%= current_user.username %></strong></span>
+</div>
 
+<%# ── Hero Row: Wheel + Scent Notes ── %>
 <div class="row g-4 mb-4">
-  <div class="col-md-3">
-    <div class="card text-bg-primary">
-      <div class="card-body">
-        <h5 class="card-title">Formulas</h5>
-        <p class="display-6"><%= @formulas_count %></p>
+  <%# Left: Fragrance Wheel %>
+  <div class="col-12 col-md-6">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="mb-0">Fragrance Wheel</h1>
+      <%= link_to scent_circle_path, class: "btn btn-primary" do %><i class="bi bi-compass me-1"></i> Explore the Wheel<% end %>
+    </div>
+    <div class="card">
+      <div class="card-body text-center py-3">
+        <%= link_to scent_circle_path, style: "display:block; text-decoration:none; color:inherit;" do %>
+          <%= render "scent_notes/scent_circle", size: 420, show_legend: false %>
+        <% end %>
       </div>
     </div>
   </div>
-  <div class="col-md-3">
-    <div class="card text-bg-success">
-      <div class="card-body">
-        <h5 class="card-title">Inventory Items</h5>
-        <p class="display-6"><%= @inventory_count %></p>
-      </div>
+
+  <%# Right: Scent Notes Preview %>
+  <div class="col-12 col-md-6">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="mb-0">Scent Notes</h1>
+      <%= link_to scent_notes_path, class: "btn btn-primary" do %><i class="bi bi-flower1 me-1"></i> Explore the Scents<% end %>
     </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card text-bg-info">
-      <div class="card-body">
-        <h5 class="card-title">Scent Notes</h5>
-        <p class="display-6"><%= ScentNote.count rescue 0 %></p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card text-bg-warning">
-      <div class="card-body">
-        <h5 class="card-title">Ingredients</h5>
-        <p class="display-6"><%= Ingredient.count rescue 0 %></p>
+    <div class="card" style="height: calc(100% - 52px);">
+      <div class="card-body" style="overflow-y: auto;">
+        <% @sample_notes_by_family.each do |family, notes| %>
+          <% colors = ApplicationHelper::FAMILY_COLORS[family] %>
+          <div class="mb-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="pw-family-dot" style="background: <%= colors[:fill] %>;"></span>
+              <%= link_to family.humanize, scent_notes_path(scent_family: family), class: "pw-family-name", style: "color: #{colors[:text]}; font-size:0.82rem;" %>
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              <% notes.each do |note| %>
+                <%= link_to scent_note_path(note), class: "pw-note-tag", style: "background:#{colors[:fill]}18; color:#{colors[:text]}; border-color:#{colors[:fill]}30;" do %>
+                  <%= note.name %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+        <div class="text-center mt-3">
+          <small class="text-muted"><%= @scent_notes_count %> notes across <%= ApplicationHelper::SCENT_CIRCLE_ORDER.size %> families</small>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="row">
-  <div class="col-md-8">
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Recent Formulas</h5>
-        <%= link_to "New Formula", new_formula_path, class: "btn btn-sm btn-primary" rescue nil %>
+<%# ── Stat Cards ── %>
+<div class="row g-3 mb-4">
+  <% if current_user.workshop_access? %>
+    <div class="col-md-3 col-6">
+      <div class="card stat-card">
+        <div class="stat-label">Formulas</div>
+        <div class="stat-value"><%= @formulas_count %></div>
+        <div class="mt-2">
+          <span class="badge bg-secondary"><%= @draft_count %> draft</span>
+          <span class="badge bg-success"><%= @active_count %> active</span>
+          <span class="badge bg-warning"><%= @archived_count %> archived</span>
+        </div>
       </div>
-      <div class="card-body">
-        <% if @recent_formulas.any? %>
-          <div class="list-group list-group-flush">
-            <% @recent_formulas.each do |formula| %>
-              <%= link_to formula_path(formula), class: "list-group-item list-group-item-action" do %>
-                <div class="d-flex justify-content-between align-items-center">
-                  <div>
-                    <strong><%= formula.name %></strong>
-                    <span class="badge bg-secondary ms-2">v<%= formula.version %></span>
-                  </div>
-                  <small class="text-muted"><%= time_ago_in_words(formula.updated_at) %> ago</small>
-                </div>
-              <% end %>
-            <% end %>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="card stat-card">
+        <div class="stat-label">Inventory Items</div>
+        <div class="stat-value"><%= @inventory_count %></div>
+        <% if @total_inventory_value > 0 %>
+          <div class="mt-2 text-muted" style="font-size: 0.78rem;">
+            Total value: <%= number_to_currency(@total_inventory_value) %>
           </div>
-        <% else %>
-          <p class="text-muted mb-0">No formulas yet. Create your first formula to get started.</p>
         <% end %>
       </div>
     </div>
+  <% end %>
+  <div class="col-md-3 col-6">
+    <div class="card stat-card">
+      <div class="stat-label">Scent Notes</div>
+      <div class="stat-value"><%= @scent_notes_count %></div>
+    </div>
+  </div>
+  <% if current_user.workshop_access? %>
+    <div class="col-md-3 col-6">
+      <div class="card stat-card">
+        <div class="stat-label">Ingredients</div>
+        <div class="stat-value"><%= @ingredients_count %></div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<%# ── Inventory Alerts (Workshop only) ── %>
+<% if current_user.workshop_access? %>
+  <% alerts = @expired_items.to_a + @expiring_items.to_a + @low_stock_items.to_a %>
+  <% if alerts.any? %>
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i> Inventory Alerts</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <tbody>
+              <% @expired_items.each do |item| %>
+                <tr class="expired">
+                  <td><span class="badge bg-danger">Expired</span></td>
+                  <td><%= link_to item.ingredient.name, edit_inventory_item_path(item) %></td>
+                  <td class="text-muted"><%= item.quantity %> <%= item.unit %></td>
+                  <td class="text-muted">Expired <%= time_ago_in_words(item.expiry_date) %> ago</td>
+                </tr>
+              <% end %>
+              <% @expiring_items.each do |item| %>
+                <tr class="low-stock">
+                  <td><span class="badge bg-warning">Expiring</span></td>
+                  <td><%= link_to item.ingredient.name, edit_inventory_item_path(item) %></td>
+                  <td class="text-muted"><%= item.quantity %> <%= item.unit %></td>
+                  <td class="text-muted">Expires in <%= time_ago_in_words(item.expiry_date) %></td>
+                </tr>
+              <% end %>
+              <% @low_stock_items.each do |item| %>
+                <tr>
+                  <td><span class="badge bg-info">Low Stock</span></td>
+                  <td><%= link_to item.ingredient.name, edit_inventory_item_path(item) %></td>
+                  <td class="text-muted"><%= item.quantity %> <%= item.unit %></td>
+                  <td></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<%# ── Recent Formulas + Quick Actions ── %>
+<div class="row g-4">
+  <div class="col-md-8">
+    <% if current_user.workshop_access? %>
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Recent Formulas</h5>
+          <%= link_to "View All", formulas_path, class: "text-action" %>
+        </div>
+        <div class="card-body p-0">
+          <% if @recent_formulas.any? %>
+            <div class="list-group list-group-flush">
+              <% @recent_formulas.each do |formula| %>
+                <%= link_to formula_path(formula), class: "list-group-item list-group-item-action" do %>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong><%= formula.name %></strong>
+                      <span class="badge bg-<%= formula.draft? ? 'secondary' : formula.active? ? 'success' : 'warning' %> ms-2">
+                        <%= formula.status.humanize %>
+                      </span>
+                      <span class="badge bg-secondary ms-1">v<%= formula.version %></span>
+                    </div>
+                    <small class="text-muted"><%= time_ago_in_words(formula.updated_at) %> ago</small>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="text-center py-4">
+              <i class="bi bi-journal-text display-6 text-muted d-block mb-2"></i>
+              <p class="text-muted mb-0">No formulas yet. Create your first formula to get started.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="card">
+        <div class="card-body text-center text-muted py-5">
+          <i class="bi bi-lock-fill mb-2" style="font-size: 1.4rem;"></i>
+          <h6 class="pw-section-heading text-center">Recent Formulas</h6>
+          <small>Available with Workshop Access</small>
+        </div>
+      </div>
+    <% end %>
   </div>
 
   <div class="col-md-4">
@@ -69,11 +189,23 @@
       <div class="card-header">
         <h5 class="mb-0">Quick Actions</h5>
       </div>
-      <div class="card-body d-grid gap-2">
-        <%= link_to "New Formula", new_formula_path, class: "btn btn-outline-primary" rescue nil %>
-        <%= link_to "Add Ingredient", new_ingredient_path, class: "btn btn-outline-secondary" rescue nil %>
-        <%= link_to "Add Inventory", new_inventory_item_path, class: "btn btn-outline-success" rescue nil %>
-        <%= link_to "IFRA Reference", ifra_ingredients_path, class: "btn btn-outline-info" rescue nil %>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          <% if current_user.workshop_access? %>
+            <%= link_to new_formula_path, class: "btn btn-outline-primary btn-sm" do %>
+              <i class="bi bi-plus-lg me-1"></i> New Formula
+            <% end %>
+            <%= link_to new_ingredient_path, class: "btn btn-outline-secondary btn-sm" do %>
+              <i class="bi bi-plus-lg me-1"></i> Add Ingredient
+            <% end %>
+            <%= link_to new_inventory_item_path, class: "btn btn-outline-success btn-sm" do %>
+              <i class="bi bi-plus-lg me-1"></i> Add Inventory
+            <% end %>
+          <% end %>
+          <%= link_to ifra_ingredients_path, class: "btn btn-outline-info btn-sm" do %>
+            <i class="bi bi-shield-check me-1"></i> IFRA Reference
+          <% end %>
+        </div>
       </div>
     </div>
   </div>

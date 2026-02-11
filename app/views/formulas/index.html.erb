@@ -1,14 +1,23 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1>Formulas</h1>
+  <h1>Formulas <span class="badge bg-secondary fs-6 align-middle"><%= @pagy.count %></span></h1>
   <%= link_to "New Formula", new_formula_path, class: "btn btn-primary" %>
 </div>
 
-<div class="mb-4">
-  <div class="btn-group" role="group">
-    <%= link_to "All", formulas_path, class: "btn btn-outline-secondary #{params[:status].blank? ? 'active' : ''}" %>
-    <% Formula.statuses.keys.each do |status| %>
-      <%= link_to status.humanize, formulas_path(status: status), class: "btn btn-outline-secondary #{params[:status] == status ? 'active' : ''}" %>
-    <% end %>
+<div class="card mb-4">
+  <div class="card-body py-2">
+    <div class="pw-filter-bar">
+      <%= form_tag formulas_path, method: :get, class: "pw-filter-bar", style: "flex:1;" do %>
+        <%= hidden_field_tag :status, params[:status] %>
+        <%= text_field_tag :search, params[:search], class: "form-control form-control-sm", placeholder: "Search by name or description...", style: "flex:1; min-width:120px;" %>
+        <%= submit_tag "Search", class: "btn btn-sm btn-outline-secondary" %>
+      <% end %>
+      <div class="btn-group flex-shrink-0" role="group">
+        <%= link_to "All", formulas_path(search: params[:search]), class: "btn btn-sm btn-outline-secondary #{params[:status].blank? ? 'active' : ''}" %>
+        <% Formula.statuses.keys.each do |status| %>
+          <%= link_to status.humanize, formulas_path(status: status, search: params[:search]), class: "btn btn-sm btn-outline-secondary #{params[:status] == status ? 'active' : ''}" %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -46,7 +55,13 @@
 </div>
 
 <% if @formulas.empty? %>
-  <div class="text-center mt-5">
-    <p class="text-muted">No formulas yet. <%= link_to "Create your first formula", new_formula_path %>.</p>
+  <div class="text-center py-5">
+    <i class="bi bi-journal-text display-4 text-muted d-block mb-3"></i>
+    <p class="text-muted mb-2">No formulas found.</p>
+    <%= link_to "Create your first formula", new_formula_path, class: "btn btn-outline-primary" %>
+  </div>
+<% else %>
+  <div class="d-flex justify-content-center mt-4">
+    <%== pagy_bootstrap_nav(@pagy) %>
   </div>
 <% end %>

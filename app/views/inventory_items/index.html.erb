@@ -1,25 +1,21 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1>Inventory</h1>
+  <h1>Inventory <span class="badge bg-secondary fs-6 align-middle"><%= @pagy.count %></span></h1>
   <%= link_to "Add Inventory Item", new_inventory_item_path, class: "btn btn-primary" %>
 </div>
 
 <div class="card mb-4">
-  <div class="card-body">
-    <div class="row g-3">
-      <div class="col-md-6">
-        <%= form_tag inventory_items_path, method: :get, class: "d-flex gap-2" do %>
-          <%= hidden_field_tag :filter, params[:filter] %>
-          <%= text_field_tag :search, params[:search], class: "form-control", placeholder: "Search by ingredient name..." %>
-          <%= submit_tag "Search", class: "btn btn-outline-secondary" %>
-        <% end %>
-      </div>
-      <div class="col-md-6">
-        <div class="btn-group" role="group">
-          <%= link_to "All", inventory_items_path(search: params[:search]), class: "btn btn-outline-secondary #{params[:filter].blank? ? 'active' : ''}" %>
-          <%= link_to "Low Stock", inventory_items_path(filter: "low_stock", search: params[:search]), class: "btn btn-outline-warning #{params[:filter] == 'low_stock' ? 'active' : ''}" %>
-          <%= link_to "Expiring Soon", inventory_items_path(filter: "expiring_soon", search: params[:search]), class: "btn btn-outline-danger #{params[:filter] == 'expiring_soon' ? 'active' : ''}" %>
-          <%= link_to "Expired", inventory_items_path(filter: "expired", search: params[:search]), class: "btn btn-outline-dark #{params[:filter] == 'expired' ? 'active' : ''}" %>
-        </div>
+  <div class="card-body py-2">
+    <div class="pw-filter-bar">
+      <%= form_tag inventory_items_path, method: :get, class: "pw-filter-bar", style: "flex:1;" do %>
+        <%= hidden_field_tag :filter, params[:filter] %>
+        <%= text_field_tag :search, params[:search], class: "form-control form-control-sm", placeholder: "Search by ingredient name...", style: "flex:1; min-width:120px;" %>
+        <%= submit_tag "Search", class: "btn btn-sm btn-outline-secondary" %>
+      <% end %>
+      <div class="btn-group flex-shrink-0" role="group">
+        <%= link_to "All", inventory_items_path(search: params[:search]), class: "btn btn-sm btn-outline-secondary #{params[:filter].blank? ? 'active' : ''}" %>
+        <%= link_to "Low Stock", inventory_items_path(filter: "low_stock", search: params[:search]), class: "btn btn-sm btn-outline-warning #{params[:filter] == 'low_stock' ? 'active' : ''}" %>
+        <%= link_to "Expiring", inventory_items_path(filter: "expiring_soon", search: params[:search]), class: "btn btn-sm btn-outline-danger #{params[:filter] == 'expiring_soon' ? 'active' : ''}" %>
+        <%= link_to "Expired", inventory_items_path(filter: "expired", search: params[:search]), class: "btn btn-sm btn-outline-dark #{params[:filter] == 'expired' ? 'active' : ''}" %>
       </div>
     </div>
   </div>
@@ -76,5 +72,13 @@
 </div>
 
 <% if @inventory_items.empty? %>
-  <p class="text-center text-muted">No inventory items found. <%= link_to "Add your first inventory item", new_inventory_item_path %>.</p>
+  <div class="text-center py-5">
+    <i class="bi bi-box-seam display-4 text-muted d-block mb-3"></i>
+    <p class="text-muted mb-2">No inventory items found.</p>
+    <%= link_to "Add your first inventory item", new_inventory_item_path, class: "btn btn-outline-primary" %>
+  </div>
+<% else %>
+  <div class="d-flex justify-content-center mt-4">
+    <%== pagy_bootstrap_nav(@pagy) %>
+  </div>
 <% end %>

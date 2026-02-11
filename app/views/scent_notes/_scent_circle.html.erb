@@ -1,0 +1,26 @@
+<%# Reusable scent circle partial
+     size: SVG size in px (default 500)
+     show_legend: show family legend below (default true)
+     interactive: hover/click enabled (default true)
+%>
+<% size ||= 1100 %>
+<% show_legend = true unless local_assigns.key?(:show_legend) && show_legend == false %>
+<% interactive = true unless local_assigns.key?(:interactive) && interactive == false %>
+
+<div class="scent-circle-container"
+     data-controller="scent-circle"
+     data-scent-circle-families-value="<%= scent_circle_data.to_json %>"
+     data-scent-circle-size-value="<%= size %>"
+     data-scent-circle-interactive-value="<%= interactive %>">
+</div>
+
+<% if show_legend %>
+  <div class="scent-circle-legend mt-3">
+    <% ApplicationHelper::SCENT_CIRCLE_ORDER.each do |family| %>
+      <%= link_to scent_notes_path(scent_family: family) do %>
+        <span class="legend-dot" style="background: <%= ApplicationHelper::FAMILY_COLORS[family][:fill] %>"></span>
+        <%= family.humanize %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,20 +1,23 @@
 class InventoryItemsController < ApplicationController
+  before_action :verify_workshop_access
   before_action :set_inventory_item, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @inventory_items = current_user.inventory_items.includes(:ingredient).order("ingredients.name")
-    @inventory_items = @inventory_items.where("ingredients.name LIKE ?", "%#{params[:search]}%").references(:ingredient) if params[:search].present?
+    items = current_user.inventory_items.includes(:ingredient).order("ingredients.name")
+    items = items.where("ingredients.name LIKE ?", "%#{params[:search]}%").references(:ingredient) if params[:search].present?
 
     case params[:filter]
     when "low_stock"
-      @inventory_items = @inventory_items.where("inventory_items.quantity > 0 AND inventory_items.quantity < 10")
+      items = items.where("inventory_items.quantity > 0 AND inventory_items.quantity < 10")
     when "expired"
-      @inventory_items = @inventory_items.expired
+      items = items.expired
     when "expiring_soon"
-      @inventory_items = @inventory_items.expiring_soon
+      items = items.expiring_soon
     when "out_of_stock"
-      @inventory_items = @inventory_items.where(quantity: 0)
+      items = items.where(quantity: 0)
     end
+
+    @pagy, @inventory_items = pagy(items)
   end
 
   def show

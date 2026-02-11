@@ -1,9 +1,12 @@
 class FormulasController < ApplicationController
+  before_action :verify_workshop_access
   before_action :set_formula, only: [ :show, :edit, :update, :destroy, :duplicate, :compliance ]
 
   def index
-    @formulas = current_user.formulas.order(updated_at: :desc)
-    @formulas = @formulas.where(status: params[:status]) if params[:status].present?
+    formulas = current_user.formulas.order(updated_at: :desc)
+    formulas = formulas.where(status: params[:status]) if params[:status].present?
+    formulas = formulas.where("name LIKE ? OR description LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%") if params[:search].present?
+    @pagy, @formulas = pagy(formulas)
   end
 
   def show

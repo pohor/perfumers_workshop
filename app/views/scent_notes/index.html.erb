@@ -1,67 +1,156 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1>Scent Notes</h1>
-  <%= link_to "New Scent Note", new_scent_note_path, class: "btn btn-primary" %>
+  <h1>Scent Notes <span class="badge bg-secondary fs-6 align-middle"><%= @pagy.count %></span></h1>
+  <div class="d-flex gap-2">
+    <%= link_to scent_circle_path, class: "btn btn-outline-secondary" do %>
+      <i class="bi bi-circle"></i> Fragrance Wheel
+    <% end %>
+    <%= link_to "New Scent Note", new_scent_note_path, class: "btn btn-primary" %>
+  </div>
 </div>
 
-<div class="card mb-4">
-  <div class="card-body">
-    <%= form_tag scent_notes_path, method: :get, class: "row g-3" do %>
-      <div class="col-md-4">
-        <%= text_field_tag :search, params[:search], class: "form-control", placeholder: "Search by name..." %>
-      </div>
-      <div class="col-md-3">
-        <%= select_tag :scent_family,
-          options_for_select([["All Families", ""]] + ScentNote.scent_families.keys.map { |k| [k.humanize, k] }, params[:scent_family]),
-          class: "form-select" %>
-      </div>
-      <div class="col-md-3">
-        <%= select_tag :note_type,
-          options_for_select([["All Types", ""]] + ScentNote.note_types.keys.map { |k| [k.humanize, k] }, params[:note_type]),
-          class: "form-select" %>
-      </div>
-      <div class="col-md-2">
-        <%= submit_tag "Filter", class: "btn btn-outline-secondary w-100" %>
-      </div>
+<% unless scent_filter_active? || params[:search].present? %>
+  <div class="card mb-3">
+    <div class="card-body text-center py-3">
+      <%= render "scent_notes/scent_circle", size: 520, show_legend: false %>
+    </div>
+  </div>
+<% end %>
+
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <%= form_tag scent_notes_path, method: :get, class: "pw-filter-bar" do %>
+      <%= text_field_tag :search, params[:search], class: "form-control form-control-sm", placeholder: "Search by name...", style: "flex:1; min-width:120px;" %>
+      <%= select_tag :scent_family,
+        options_for_select([["All Families", ""]] + ScentNote.scent_families.keys.map { |k| [k.humanize, k] }, params[:scent_family]),
+        class: "form-select form-select-sm", style: "width:auto;" %>
+      <%= select_tag :note_type,
+        options_for_select([["All Types", ""]] + ScentNote.note_types.keys.map { |k| [k.humanize, k] }, params[:note_type]),
+        class: "form-select form-select-sm", style: "width:auto;" %>
+      <%= text_field_tag :characteristic, params[:characteristic], class: "form-control form-control-sm", placeholder: "Tag (e.g. Clean)", style: "width:140px;" %>
+      <%= submit_tag "Filter", class: "btn btn-sm btn-outline-secondary" %>
     <% end %>
   </div>
 </div>
 
+<% if scent_filter_active? %>
+  <div class="active-filters mb-3">
+    <small class="text-muted text-uppercase me-1" style="font-size:0.68rem; letter-spacing:0.06em;">Filtering by:</small>
+    <% if params[:scent_family].present? %>
+      <%= link_to scent_notes_path(request.query_parameters.except("scent_family")), class: "filter-pill" do %>
+        Family: <%= params[:scent_family].humanize %> <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+    <% if params[:note_type].present? %>
+      <%= link_to scent_notes_path(request.query_parameters.except("note_type")), class: "filter-pill" do %>
+        Type: <%= params[:note_type].humanize %> <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+    <% if params[:volatility].present? %>
+      <%= link_to scent_notes_path(request.query_parameters.except("volatility")), class: "filter-pill" do %>
+        Volatility: <%= params[:volatility].humanize %> <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+    <% if params[:longevity].present? %>
+      <%= link_to scent_notes_path(request.query_parameters.except("longevity")), class: "filter-pill" do %>
+        Longevity: <%= params[:longevity].humanize %> <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+    <% if params[:intensity].present? %>
+      <%= link_to scent_notes_path(request.query_parameters.except("intensity")), class: "filter-pill" do %>
+        Intensity: <%= params[:intensity].humanize %> <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+    <% if params[:characteristic].present? %>
+      <%= link_to scent_notes_path(request.query_parameters.except("characteristic")), class: "filter-pill" do %>
+        <%= params[:characteristic] %> <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+    <%= link_to "Clear all", scent_notes_path, class: "text-action ms-2" %>
+  </div>
+<% end %>
+
 <div class="table-responsive">
-  <table class="table table-striped table-hover">
+  <table class="table table-hover">
     <thead>
       <tr>
         <th>Name</th>
-        <th>Scent Family</th>
-        <th>Note Type</th>
+        <th>Family</th>
+        <th>Type</th>
+        <th>Volatility</th>
+        <th>Longevity</th>
         <th>Intensity</th>
         <th>Characteristics</th>
-        <th>Actions</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
       <% @scent_notes.each do |scent_note| %>
         <tr>
-          <td><%= link_to scent_note.name, scent_note %></td>
-          <td><span class="badge bg-secondary"><%= scent_note.scent_family.humanize %></span></td>
           <td>
-            <span class="badge badge-<%= scent_note.note_type %>"><%= scent_note.note_type.humanize %></span>
+            <%= link_to scent_note.name, scent_note, class: "fw-medium" %>
+            <% if scent_note.botanical_source.present? %>
+              <br><small class="text-muted"><%= truncate(scent_note.botanical_source, length: 40) %></small>
+            <% end %>
+          </td>
+          <td>
+            <%= link_to scent_notes_path(scent_family: scent_note.scent_family), class: "badge bg-secondary" do %>
+              <%= scent_note.scent_family.humanize %>
+            <% end %>
+          </td>
+          <td>
+            <%= link_to scent_notes_path(note_type: scent_note.note_type), class: "badge badge-#{scent_note.note_type}" do %>
+              <%= scent_note.note_type.humanize %>
+            <% end %>
+          </td>
+          <td>
+            <% if scent_note.volatility.present? %>
+              <% vol = { "low_volatility" => 1, "medium_volatility" => 2, "high_volatility" => 3 }[scent_note.volatility] || 0 %>
+              <%= link_to scent_notes_path(volatility: scent_note.volatility), class: "filter-link", title: scent_note.volatility.humanize do %>
+                <% 3.times do |i| %>
+                  <i class="bi bi-droplet-fill" style="font-size:0.65rem; color: <%= i < vol ? 'var(--pw-info)' : 'var(--pw-border)' %>"></i>
+                <% end %>
+              <% end %>
+            <% end %>
+          </td>
+          <td>
+            <% if scent_note.longevity.present? %>
+              <% lon = { "short_longevity" => 1, "medium_longevity" => 2, "long_longevity" => 3, "very_long_longevity" => 4 }[scent_note.longevity] || 0 %>
+              <%= link_to scent_notes_path(longevity: scent_note.longevity), class: "filter-link", title: scent_note.longevity.humanize do %>
+                <% 4.times do |i| %>
+                  <i class="bi bi-clock-fill" style="font-size:0.65rem; color: <%= i < lon ? 'var(--pw-success)' : 'var(--pw-border)' %>"></i>
+                <% end %>
+              <% end %>
+            <% end %>
           </td>
           <td>
             <% if scent_note.intensity.present? %>
-              <small class="text-muted"><%= scent_note.intensity.humanize %></small>
+              <% int = { "soft" => 1, "moderate" => 2, "strong" => 3, "powerful" => 4 }[scent_note.intensity] || 0 %>
+              <%= link_to scent_notes_path(intensity: scent_note.intensity), class: "filter-link", title: scent_note.intensity.humanize do %>
+                <% 4.times do |i| %>
+                  <i class="bi bi-soundwave" style="font-size:0.65rem; color: <%= i < int ? 'var(--pw-warning)' : 'var(--pw-border)' %>"></i>
+                <% end %>
+              <% end %>
             <% end %>
           </td>
           <td>
-            <% scent_note.characteristics_list.first(3).each do |char| %>
-              <span class="badge bg-light text-dark border"><%= char %></span>
-            <% end %>
+            <div class="d-flex flex-wrap gap-1" style="max-width: 280px;">
+              <% scent_note.characteristics_list.first(5).each do |char| %>
+                <%= char_tag_link(char) %>
+              <% end %>
+              <% remaining = scent_note.characteristics_list.size - 5 %>
+              <% if remaining > 0 %>
+                <%= link_to "+#{remaining}", scent_note, class: "char-tag",
+                    style: "background: var(--pw-badge-bg); color: var(--pw-text-tertiary);" %>
+              <% end %>
+            </div>
           </td>
-          <td>
-            <%= link_to "View", scent_note_path(scent_note), class: "btn btn-sm btn-outline-secondary" %>
-            <%= link_to "Edit", edit_scent_note_path(scent_note), class: "btn btn-sm btn-outline-primary" %>
-            <%= button_to "Delete", scent_note_path(scent_note), method: :delete,
-                class: "btn btn-sm btn-outline-danger",
-                data: { turbo_confirm: "Are you sure?" } %>
+          <td class="text-end text-nowrap">
+            <%= link_to scent_note_path(scent_note), class: "text-action" do %>
+              <i class="bi bi-eye"></i>
+            <% end %>
+            <%= link_to edit_scent_note_path(scent_note), class: "text-action ms-2" do %>
+              <i class="bi bi-pencil"></i>
+            <% end %>
           </td>
         </tr>
       <% end %>
@@ -70,5 +159,13 @@
 </div>
 
 <% if @scent_notes.empty? %>
-  <p class="text-center text-muted">No scent notes found. <%= link_to "Add your first scent note", new_scent_note_path %>.</p>
+  <div class="text-center py-5">
+    <i class="bi bi-flower1 display-4 text-muted d-block mb-3"></i>
+    <p class="text-muted mb-2">No scent notes found.</p>
+    <%= link_to "Add your first scent note", new_scent_note_path, class: "btn btn-outline-primary" %>
+  </div>
+<% else %>
+  <div class="d-flex justify-content-center mt-4">
+    <%== pagy_bootstrap_nav(@pagy) %>
+  </div>
 <% end %>

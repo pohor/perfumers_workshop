@@ -1,4 +1,11 @@
 Rails.application.routes.draw do
+  namespace :admin do
+    resources :users, only: [ :index ] do
+      member do
+        patch :toggle_access
+      end
+    end
+  end
   devise_for :users
 
   authenticated :user do
@@ -8,6 +15,7 @@ Rails.application.routes.draw do
   root "pages#home"
 
   resources :scent_notes
+  get "scent_circle", to: "scent_notes#circle"
   resources :ingredients
 
   resources :formulas do

@@ -1,10 +1,12 @@
 class IngredientsController < ApplicationController
+  before_action :verify_workshop_access
   before_action :set_ingredient, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @ingredients = Ingredient.order(:name)
-    @ingredients = @ingredients.where(ingredient_type: params[:ingredient_type]) if params[:ingredient_type].present?
-    @ingredients = @ingredients.where("name LIKE ? OR cas_number LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%") if params[:search].present?
+    ingredients = Ingredient.order(:name)
+    ingredients = ingredients.where(ingredient_type: params[:ingredient_type]) if params[:ingredient_type].present?
+    ingredients = ingredients.where("name LIKE ? OR cas_number LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%") if params[:search].present?
+    @pagy, @ingredients = pagy(ingredients)
   end
 
   def show

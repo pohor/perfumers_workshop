@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_09_213541) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_11_194613) do
   create_table "formula_ingredients", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "formula_id", null: false
     t.bigint "ingredient_id", null: false
@@ -137,10 +137,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_09_213541) do
     t.text "olfactive_profile"
     t.string "characteristics"
     t.string "synonyms"
-    t.string "origin"
     t.string "extraction_method"
     t.text "blending_tip"
     t.json "abc_profile"
+    t.decimal "blotter_hours", precision: 10
+    t.bigint "ifra_ingredient_id"
+    t.string "botanical_source"
+    t.string "geographic_origin"
+    t.string "producer"
+    t.index ["ifra_ingredient_id"], name: "index_scent_notes_on_ifra_ingredient_id"
     t.index ["name"], name: "index_scent_notes_on_name", unique: true
     t.index ["note_type"], name: "index_scent_notes_on_note_type"
     t.index ["scent_family"], name: "index_scent_notes_on_scent_family"
@@ -155,6 +160,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_09_213541) do
     t.string "username", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "workshop_access"
+    t.boolean "admin"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
@@ -171,4 +178,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_09_213541) do
   add_foreign_key "inventory_items", "users"
   add_foreign_key "scent_note_pairings", "scent_notes"
   add_foreign_key "scent_note_pairings", "scent_notes", column: "paired_note_id"
+  add_foreign_key "scent_notes", "ifra_ingredients"
 end

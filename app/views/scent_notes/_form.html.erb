@@ -87,14 +87,41 @@
   </div>
 
   <div class="row">
-    <div class="col-md-6 mb-3">
-      <%= f.label :origin, class: "form-label" %>
-      <%= f.text_field :origin, class: "form-control", placeholder: "Natural source or region" %>
+    <div class="col-md-4 mb-3">
+      <%= f.label :producer, class: "form-label" %>
+      <%= f.text_field :producer, class: "form-control", placeholder: "e.g., Firmenich, Symrise, IFF" %>
     </div>
 
-    <div class="col-md-6 mb-3">
+    <div class="col-md-4 mb-3">
+      <%= f.label :botanical_source, class: "form-label" %>
+      <%= f.text_field :botanical_source, class: "form-control", placeholder: "e.g., Rosa damascena, Citrus bergamia" %>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <%= f.label :geographic_origin, class: "form-label" %>
+      <%= f.text_field :geographic_origin, class: "form-control", placeholder: "e.g., Grasse (France), Madagascar" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
       <%= f.label :extraction_method, class: "form-label" %>
       <%= f.text_field :extraction_method, class: "form-control", placeholder: "e.g., Cold pressing, Steam distillation" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <%= f.label :blotter_hours, "Blotter Longevity (hours)", class: "form-label" %>
+      <%= f.number_field :blotter_hours, class: "form-control", placeholder: "e.g., 24", step: 0.5, min: 0 %>
+    </div>
+
+    <div class="col-md-4 mb-3">
+      <%= f.label :ifra_ingredient_id, "IFRA Ingredient", class: "form-label" %>
+      <%= f.select :ifra_ingredient_id,
+        IfraIngredient.order(:name).map { |i| [i.name, i.id] },
+        { include_blank: "None / Not listed" },
+        class: "form-select" %>
     </div>
   </div>
 

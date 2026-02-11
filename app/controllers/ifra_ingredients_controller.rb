@@ -1,7 +1,8 @@
 class IfraIngredientsController < ApplicationController
   def index
-    @ifra_ingredients = IfraIngredient.order(:name)
-    @ifra_ingredients = @ifra_ingredients.where("name LIKE ? OR cas_number LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%") if params[:search].present?
+    ifra_ingredients = IfraIngredient.order(:name)
+    ifra_ingredients = ifra_ingredients.where("name LIKE ? OR cas_number LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%") if params[:search].present?
+    @pagy, @ifra_ingredients = pagy(ifra_ingredients)
   end
 
   def show

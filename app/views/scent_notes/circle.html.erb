@@ -1,0 +1,52 @@
+<div class="page-header d-flex justify-content-between align-items-center">
+  <h1>Fragrance Wheel</h1>
+  <div class="d-flex gap-2">
+    <small class="text-muted align-self-center">Click any note to explore · Click center to reset</small>
+    <%= link_to "View All Scent Notes", scent_notes_path, class: "btn btn-outline-secondary" %>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body text-center py-4">
+        <%= render "scent_notes/scent_circle", size: 1400 %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-12">
+    <h5 class="mb-3 text-muted" style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em;">All Families & Subgroups</h5>
+    <div class="row g-3">
+      <% ApplicationHelper::SCENT_CIRCLE_ORDER.each do |family| %>
+        <% subgroups = ApplicationHelper::FAMILY_SUBGROUPS[family] || [] %>
+        <% notes = ScentNote.where(scent_family: family).order(:name) %>
+        <% colors = ApplicationHelper::FAMILY_COLORS[family] %>
+        <div class="col-xl-3 col-lg-4 col-md-6">
+          <div class="pw-family-card" style="border-top: 3px solid <%= colors[:fill] %>;">
+            <div class="pw-family-header">
+              <span class="pw-family-dot" style="background: <%= colors[:fill] %>;"></span>
+              <%= link_to family.humanize, scent_notes_path(scent_family: family), class: "pw-family-name", style: "color: #{colors[:text]};" %>
+              <span class="pw-family-count"><%= notes.count %></span>
+            </div>
+            <% subgroups.each do |sg| %>
+              <div class="pw-subgroup">
+                <div class="pw-subgroup-name"><%= sg[:name] %></div>
+                <div class="d-flex flex-wrap gap-1">
+                  <% sg[:notes].each do |note_name| %>
+                    <% note = notes.find { |n| n.name == note_name } %>
+                    <% if note %>
+                      <%= link_to note_name, scent_note_path(note), class: "pw-note-tag", style: "background:#{colors[:fill]}18; color:#{colors[:text]}; border-color:#{colors[:fill]}30;" %>
+                    <% end %>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

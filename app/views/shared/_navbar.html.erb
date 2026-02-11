@@ -1,52 +1,64 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container">
-    <%= link_to "Perfumer's Workshop", root_path, class: "navbar-brand" %>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
+<nav class="pw-navbar">
+  <div class="container-lg">
+    <div class="pw-navbar-inner">
+      <%= link_to root_path, class: "pw-navbar-brand" do %>
+        <i class="bi bi-flower2"></i> Perfumer's Workshop
+      <% end %>
+
       <% if user_signed_in? %>
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <%= link_to "Dashboard", authenticated_root_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Scent Notes", scent_notes_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Ingredients", ingredients_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Formulas", formulas_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Inventory", inventory_items_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "IFRA Reference", ifra_ingredients_path, class: "nav-link" %>
-          </li>
-        </ul>
-        <ul class="navbar-nav">
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-              <i class="bi bi-person-circle"></i> <%= current_user.username %>
+        <div class="pw-navbar-links">
+          <%= link_to "Dashboard", authenticated_root_path,
+              class: "pw-nav-link #{'pw-nav-active' if request.path == '/'}" %>
+          <%= link_to "Scent Notes", scent_notes_path,
+              class: "pw-nav-link #{'pw-nav-active' if request.path.start_with?('/scent_notes')}" %>
+          <%= link_to "Wheel", scent_circle_path,
+              class: "pw-nav-link #{'pw-nav-active' if request.path.start_with?('/scent_circle')}" %>
+          
+          <%# Your Workshop Tab (Protected) %>
+          <div class="dropdown d-inline-block">
+            <a class="pw-nav-link dropdown-toggle <%= 'pw-nav-active' if request.path.match?(/^\/(ingredients|formulas|inventory)/) %>" 
+               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <% unless current_user.workshop_access? %>
+                <i class="bi bi-lock-fill text-muted me-1"></i>
+              <% end %>
+              Your Workshop
             </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><%= link_to "Edit Profile", edit_user_registration_path, class: "dropdown-item" %></li>
-              <li><hr class="dropdown-divider"></li>
-              <li><%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
+            <ul class="dropdown-menu">
+              <% if current_user.workshop_access? %>
+                <li><%= link_to "Ingredients", ingredients_path, class: "dropdown-item" %></li>
+                <li><%= link_to "Formulas", formulas_path, class: "dropdown-item" %></li>
+                <li><%= link_to "Inventory", inventory_items_path, class: "dropdown-item" %></li>
+              <% else %>
+                <li><span class="dropdown-item disabled"><i class="bi bi-lock-fill me-2"></i>Ingredients</span></li>
+                <li><span class="dropdown-item disabled"><i class="bi bi-lock-fill me-2"></i>Formulas</span></li>
+                <li><span class="dropdown-item disabled"><i class="bi bi-lock-fill me-2"></i>Inventory</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><%= link_to "Upgrade to unlock", "#", class: "dropdown-item text-primary fw-bold" %></li>
+              <% end %>
             </ul>
-          </li>
-        </ul>
+          </div>
+
+          <%= link_to "IFRA", ifra_ingredients_path,
+              class: "pw-nav-link #{'pw-nav-active' if request.path.start_with?('/ifra')}" %>
+        </div>
+
+        <div class="pw-navbar-links pw-navbar-user-links">
+          <% if current_user.admin? %>
+            <%= link_to admin_users_path, class: "pw-nav-link text-danger" do %>
+              <i class="bi bi-shield-lock-fill"></i> Admin
+            <% end %>
+          <% end %>
+          <span class="pw-nav-separator"></span>
+          <%= link_to edit_user_registration_path, class: "pw-nav-link" do %>
+            <i class="bi bi-person-circle"></i> <%= current_user.username %>
+          <% end %>
+          <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "pw-nav-link pw-nav-signout" %>
+        </div>
       <% else %>
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <%= link_to "Sign In", new_user_session_path, class: "nav-link" %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "Sign Up", new_user_registration_path, class: "nav-link" %>
-          </li>
-        </ul>
+        <div class="pw-navbar-links" style="margin-left:auto;">
+          <%= link_to "Sign In", new_user_session_path, class: "pw-nav-link" %>
+          <%= link_to "Sign Up", new_user_registration_path, class: "pw-nav-link" %>
+        </div>
       <% end %>
     </div>
   </div>

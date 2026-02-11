@@ -1,51 +1,605 @@
 /*
- * Custom styles for Perfumer's Workshop
+ * Perfumer's Workshop — Modern & Minimal Design System
+ * Inspired by Aesop, Le Labo, Byredo
  */
 
-.navbar-brand {
-  font-weight: bold;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+/* ==========================================
+   CSS Custom Properties
+   ========================================== */
+:root {
+  --pw-bg: #FAFAF8;
+  --pw-surface: #FFFFFF;
+  --pw-border: #E8E6E1;
+  --pw-border-light: #F0EDE8;
+  --pw-text: #1A1A1A;
+  --pw-text-secondary: #8C8C8C;
+  --pw-text-tertiary: #B0B0B0;
+  --pw-accent: #2C2C2C;
+  --pw-accent-hover: #1A1A1A;
+  --pw-badge-bg: #F2F0EB;
+  --pw-badge-text: #6B6B6B;
+  --pw-destructive: #C45D5D;
+  --pw-success: #5D8C6A;
+  --pw-warning: #C4A24D;
+  --pw-info: #6B8FA3;
+  --pw-top: #D4C5A0;
+  --pw-top-text: #5C5234;
+  --pw-middle: #A0B8C8;
+  --pw-middle-text: #344A5C;
+  --pw-base: #B8A0C8;
+  --pw-base-text: #4A345C;
 }
 
-.card-title {
-  font-weight: 600;
+/* ==========================================
+   Base
+   ========================================== */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--pw-bg);
+  color: var(--pw-text);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+a {
+  color: var(--pw-text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: var(--pw-accent);
+  text-decoration: underline;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--pw-text);
+}
+
+h1 { font-size: 2.2rem; }
+h5 { font-weight: 400; font-size: 1.05rem; }
+h6 { font-size: 0.85rem; }
+
+.display-6 {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================
+   Navbar
+   ========================================== */
+/* ── Custom Navbar (pure flexbox, always horizontal) ── */
+
+.pw-navbar {
+  background-color: var(--pw-surface);
+  border-bottom: 1px solid var(--pw-border);
+}
+
+.pw-navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 56px;
+}
+
+.pw-navbar-brand {
+  font-weight: 400;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pw-text) !important;
+  text-decoration: none;
+  white-space: nowrap;
+  margin-right: 2rem;
+  flex-shrink: 0;
+}
+
+.pw-navbar-brand:hover {
+  color: var(--pw-text) !important;
+  text-decoration: none;
+}
+
+.pw-navbar-brand i {
+  opacity: 0.5;
+}
+
+.pw-navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+}
+
+.pw-navbar-user-links {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.pw-nav-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--pw-border);
+  margin: 0 0.5rem;
+  flex-shrink: 0;
+}
+
+.pw-nav-link {
+  color: var(--pw-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0 0.75rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.pw-nav-link:hover {
+  color: var(--pw-text);
+  text-decoration: none;
+}
+
+.pw-nav-link.pw-nav-active {
+  color: var(--pw-text);
+  font-weight: 500;
+  border-bottom-color: var(--pw-text);
+}
+
+/* Sign out button — button_to generates a <form>, make it inline */
+.pw-navbar-user-links form {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.pw-nav-signout {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Dropdown within the navbar */
+.pw-navbar-links .dropdown {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.pw-navbar-links .dropdown-toggle::after {
+  font-size: 0.55rem;
+  vertical-align: 0.12em;
+  margin-left: 0.3rem;
+}
+
+.pw-navbar-links .dropdown-menu {
+  display: none;
+  position: absolute;
+  z-index: 1000;
+  border: 1px solid var(--pw-border);
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  font-size: 0.85rem;
+  list-style: none;
+  padding: 0.35rem 0;
+  margin: 0;
+  min-width: 10rem;
+  background: var(--pw-surface);
+}
+
+.pw-navbar-links .dropdown-menu.show {
+  display: block;
+}
+
+.pw-navbar-links .dropdown-item {
+  padding: 0.45rem 1rem;
+  font-size: 0.82rem;
+  display: block;
+}
+
+.pw-navbar-links .dropdown-menu li {
+  list-style: none;
+}
+
+/* ── Filter bars (always horizontal) ── */
+
+.pw-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+}
+
+/* ==========================================
+   Cards
+   ========================================== */
+.card {
+  border: 1px solid var(--pw-border);
+  border-radius: 4px;
+  box-shadow: none;
+  background: var(--pw-surface);
+}
+
+.card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--pw-border-light);
+  padding: 1.1rem 1.5rem;
+  flex-wrap: nowrap;
+}
+
+.card-header h5 {
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--pw-text-secondary);
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.card-footer {
+  background: transparent;
+  border-top: 1px solid var(--pw-border-light);
+}
+
+/* ==========================================
+   Buttons
+   ========================================== */
+.btn {
+  border-radius: 2px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.55rem 1.35rem;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background-color: var(--pw-accent);
+  border-color: var(--pw-accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background-color: var(--pw-accent-hover);
+  border-color: var(--pw-accent-hover);
+}
+
+.btn-outline-primary {
+  color: var(--pw-accent);
+  border-color: var(--pw-border);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--pw-accent);
+  border-color: var(--pw-accent);
+  color: #fff;
+}
+
+.btn-outline-secondary {
+  color: var(--pw-text-secondary);
+  border-color: var(--pw-border);
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--pw-badge-bg);
+  border-color: var(--pw-border);
+  color: var(--pw-text);
+}
+
+.btn-outline-secondary.active {
+  background-color: var(--pw-accent);
+  border-color: var(--pw-accent);
+  color: #fff;
+}
+
+.btn-outline-danger {
+  color: var(--pw-destructive);
+  border-color: var(--pw-border);
+}
+
+.btn-outline-danger:hover {
+  background-color: var(--pw-destructive);
+  border-color: var(--pw-destructive);
+  color: #fff;
+}
+
+.btn-outline-info {
+  color: var(--pw-info);
+  border-color: var(--pw-border);
+}
+
+.btn-outline-info:hover {
+  background-color: var(--pw-info);
+  border-color: var(--pw-info);
+  color: #fff;
+}
+
+.btn-outline-warning {
+  color: var(--pw-warning);
+  border-color: var(--pw-border);
+}
+
+.btn-outline-warning:hover {
+  background-color: var(--pw-warning);
+  border-color: var(--pw-warning);
+  color: #fff;
+}
+
+.btn-outline-success {
+  color: var(--pw-success);
+  border-color: var(--pw-border);
+}
+
+.btn-outline-success:hover {
+  background-color: var(--pw-success);
+  border-color: var(--pw-success);
+  color: #fff;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.75rem;
+}
+
+.btn-lg {
+  padding: 0.7rem 2rem;
+  font-size: 0.8rem;
+}
+
+/* ==========================================
+   Badges
+   ========================================== */
+.badge {
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  padding: 0.35em 0.75em;
+  border-radius: 2px;
+}
+
+.badge.rounded-pill,
+.badge.bg-light {
+  border-radius: 50px;
+}
+
+.badge.bg-secondary {
+  background-color: var(--pw-badge-bg) !important;
+  color: var(--pw-badge-text);
+}
+
+.badge.bg-success {
+  background-color: rgba(93, 140, 106, 0.15) !important;
+  color: var(--pw-success);
+}
+
+.badge.bg-danger {
+  background-color: rgba(196, 93, 93, 0.15) !important;
+  color: var(--pw-destructive);
+}
+
+.badge.bg-warning {
+  background-color: rgba(196, 162, 77, 0.15) !important;
+  color: #8B7530;
+}
+
+.badge.bg-info {
+  background-color: rgba(107, 143, 163, 0.15) !important;
+  color: var(--pw-info);
+}
+
+.badge.bg-dark {
+  background-color: var(--pw-accent) !important;
+}
+
+.badge.bg-light {
+  background-color: var(--pw-badge-bg) !important;
+  color: var(--pw-badge-text);
+}
+
+/* Note type badges */
 .badge-top {
-  background-color: #ffc107;
-  color: #000;
+  background-color: var(--pw-top);
+  color: var(--pw-top-text);
 }
 
 .badge-middle {
-  background-color: #0d6efd;
-  color: #fff;
+  background-color: var(--pw-middle);
+  color: var(--pw-middle-text);
 }
 
 .badge-base {
-  background-color: #6f42c1;
-  color: #fff;
+  background-color: var(--pw-base);
+  color: var(--pw-base-text);
 }
 
-.compliance-pass {
-  color: #198754;
+/* ==========================================
+   Tables
+   ========================================== */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: transparent;
+  --bs-table-hover-bg: var(--pw-badge-bg);
+  border-color: var(--pw-border-light);
 }
 
-.compliance-fail {
-  color: #dc3545;
+.table > :not(caption) > * > * {
+  padding: 0.85rem 0.75rem;
+  border-bottom-color: var(--pw-border-light);
 }
 
-.compliance-warning {
-  color: #ffc107;
+.table thead th {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pw-text-secondary);
+  border-bottom: 1px solid var(--pw-border);
+  background: transparent;
 }
 
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  --bs-table-bg-type: transparent;
+}
+
+.table-light {
+  --bs-table-bg: var(--pw-badge-bg);
+}
+
+.table-dark {
+  --bs-table-bg: var(--pw-accent);
+}
+
+/* ==========================================
+   Forms
+   ========================================== */
+.form-control,
+.form-select {
+  border: none;
+  border-bottom: 1px solid var(--pw-border);
+  border-radius: 0;
+  padding: 0.6rem 0.5rem;
+  font-size: 0.875rem;
+  background-color: transparent;
+  transition: border-color 0.2s;
+}
+
+.form-control:focus,
+.form-select:focus {
+  box-shadow: none;
+  border-bottom-color: var(--pw-accent);
+  background-color: transparent;
+}
+
+.form-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pw-text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.form-text {
+  font-size: 0.72rem;
+  color: var(--pw-text-tertiary);
+}
+
+.form-check-input:checked {
+  background-color: var(--pw-accent);
+  border-color: var(--pw-accent);
+}
+
+/* ==========================================
+   Alerts / Flash
+   ========================================== */
+.alert {
+  border-radius: 2px;
+  border: 1px solid var(--pw-border);
+  background: var(--pw-surface);
+  font-size: 0.85rem;
+  padding: 0.75rem 1rem;
+}
+
+.alert-success {
+  border-left: 3px solid var(--pw-success);
+  color: var(--pw-success);
+}
+
+.alert-danger {
+  border-left: 3px solid var(--pw-destructive);
+  color: var(--pw-destructive);
+}
+
+.alert-warning {
+  border-left: 3px solid var(--pw-warning);
+  color: #8B7530;
+}
+
+.alert-info {
+  border-left: 3px solid var(--pw-info);
+  color: var(--pw-info);
+}
+
+/* ==========================================
+   List Groups
+   ========================================== */
+.list-group-item {
+  border-color: var(--pw-border-light);
+  padding: 0.85rem 1.25rem;
+}
+
+.list-group-item.active {
+  background-color: var(--pw-badge-bg);
+  border-color: var(--pw-border);
+  color: var(--pw-text);
+}
+
+.list-group-item-action:hover {
+  background-color: var(--pw-badge-bg);
+}
+
+/* ==========================================
+   Stat cards (dashboard, formula show)
+   ========================================== */
+.stat-card {
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+
+.stat-card .stat-value {
+  font-size: 1.75rem;
+  font-weight: 300;
+  color: var(--pw-text);
+  line-height: 1.2;
+}
+
+.stat-card .stat-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--pw-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================
+   Compliance
+   ========================================== */
+.compliance-pass { color: var(--pw-success); }
+.compliance-fail { color: var(--pw-destructive); }
+.compliance-warning { color: var(--pw-warning); }
+
+/* ==========================================
+   Inventory status rows
+   ========================================== */
 .low-stock {
-  background-color: #fff3cd;
+  background-color: rgba(196, 162, 77, 0.06);
 }
 
 .expired {
-  background-color: #f8d7da;
+  background-color: rgba(196, 93, 93, 0.06);
 }
 
-/* Donut Chart */
+/* ==========================================
+   Donut Chart
+   ========================================== */
 .donut-chart {
   display: block;
   margin: 0 auto;
@@ -57,7 +611,7 @@
 }
 
 .donut-segment:hover {
-  opacity: 0.8;
+  opacity: 0.75;
 }
 
 .donut-legend {
@@ -65,6 +619,705 @@
   margin: 0 auto;
 }
 
-.donut-legend-item {
+a.donut-legend-item {
   line-height: 1.4;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0.1rem 0.25rem;
+  margin: 0 -0.25rem;
+  transition: background 0.15s;
+}
+
+a.donut-legend-item:hover {
+  background: var(--pw-badge-bg);
+  text-decoration: none;
+}
+
+/* ==========================================
+   Scent Note Show — Metrics Row
+   ========================================== */
+
+.pw-metrics-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.pw-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: 4px;
+  text-decoration: none;
+  min-width: 100px;
+  transition: border-color 0.15s;
+}
+
+a.pw-metric:hover {
+  border-color: var(--pw-text-secondary);
+  text-decoration: none;
+}
+
+.pw-metric-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--pw-text-tertiary);
+  margin-bottom: 0.3rem;
+}
+
+.pw-metric-icons {
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+
+.pw-metric-icons i {
+  margin: 0 2px;
+}
+
+.pw-metric-number {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--pw-text);
+  line-height: 1;
+  margin-bottom: 0.15rem;
+}
+
+.pw-metric-value {
+  font-size: 0.72rem;
+  color: var(--pw-text-secondary);
+  text-transform: lowercase;
+}
+
+/* ── Pairing Chips ── */
+
+.pw-pairing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1.5px solid;
+  border-radius: 20px;
+  text-decoration: none;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.pw-pairing-chip:hover {
+  background: rgba(0, 0, 0, 0.04);
+  text-decoration: none;
+}
+
+/* ==========================================
+   Scent Note Cards (index grid)
+   ========================================== */
+.scent-note-card {
+  transition: border-color 0.2s;
+  cursor: pointer;
+}
+
+.scent-note-card:hover {
+  border-color: var(--pw-text-secondary);
+}
+
+.scent-note-card .card-body {
+  padding: 1rem;
+}
+
+.scent-note-card .note-name {
+  font-size: 0.95rem;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+
+.scent-note-card .note-meta {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.scent-note-card .note-chars {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.scent-note-card .char-tag,
+.char-tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.25em 0.65em;
+  border-radius: 50px;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+/* Clickable tags & badges */
+a.char-tag,
+a.badge,
+a.filter-link {
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s, filter 0.15s;
+}
+
+a.char-tag:hover,
+a.badge:hover,
+a.filter-link:hover {
+  text-decoration: none;
+  opacity: 0.8;
+  filter: brightness(0.95);
+}
+
+/* Active filter bar */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.active-filters .filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.25em 0.7em;
+  border-radius: 50px;
+  background: var(--pw-accent);
+  color: #fff;
+  text-decoration: none;
+}
+
+.active-filters .filter-pill:hover {
+  background: var(--pw-destructive);
+  text-decoration: none;
+  color: #fff;
+}
+
+.active-filters .filter-pill .bi {
+  font-size: 0.6rem;
+}
+
+/* ==========================================
+   Section headers
+   ========================================== */
+.section-label,
+.pw-section-heading {
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--pw-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.pw-source-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pw-text-secondary);
+}
+
+.section-divider {
+  border-top: 1px solid var(--pw-border-light);
+  margin: 1.5rem 0;
+}
+
+/* ==========================================
+   Property indicators (scent note show)
+   ========================================== */
+.prop-indicator .bi {
+  font-size: 0.8rem;
+}
+
+.prop-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pw-text-secondary);
+}
+
+.prop-value {
+  font-size: 0.78rem;
+  color: var(--pw-text-secondary);
+}
+
+/* ==========================================
+   Page layout helpers
+   ========================================== */
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  margin-bottom: 0;
+}
+
+/* ==========================================
+   Footer
+   ========================================== */
+.site-footer {
+  border-top: 1px solid var(--pw-border);
+  padding: 2rem 0;
+  margin-top: 4rem;
+  color: var(--pw-text-tertiary);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ==========================================
+   Harmony type badges
+   ========================================== */
+.badge-complementary { background-color: rgba(93, 140, 106, 0.15); color: var(--pw-success); }
+.badge-contrasting { background-color: rgba(196, 162, 77, 0.15); color: #8B7530; }
+.badge-bridging { background-color: rgba(107, 143, 163, 0.15); color: var(--pw-info); }
+.badge-enhancing { background-color: rgba(138, 107, 163, 0.15); color: #6B4A8C; }
+
+/* ==========================================
+   Home page
+   ========================================== */
+.hero-section {
+  padding: 6rem 0 4rem;
+}
+
+.hero-section h1 {
+  font-size: 2.75rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.hero-section .lead {
+  color: var(--pw-text-secondary);
+  font-weight: 300;
+  font-size: 1.05rem;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.feature-row {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--pw-border-light);
+}
+
+.feature-row .bi {
+  font-size: 1.25rem;
+  color: var(--pw-text-secondary);
+}
+
+.feature-row h5 {
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.feature-row p {
+  color: var(--pw-text-secondary);
+  font-size: 0.88rem;
+  margin-bottom: 0;
+}
+
+/* ==========================================
+   Btn group refinement
+   ========================================== */
+.btn-group .btn {
+  border-radius: 1px;
+}
+
+/* ==========================================
+   Text link style for actions
+   ========================================== */
+.text-action {
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pw-text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.text-action:hover {
+  color: var(--pw-text);
+  text-decoration: none;
+}
+
+/* ==========================================
+   Pagination (Pagy + Bootstrap)
+   ========================================== */
+
+/* Pagy wraps in <nav class="pagy-bootstrap nav"> —
+   neutralize Bootstrap's .nav so it doesn't hijack the layout */
+nav.pagy-bootstrap {
+  display: block;
+}
+
+.pagination {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pagination .page-item {
+  display: inline;
+}
+
+.pagination .page-link {
+  display: inline-block;
+  border: 1px solid var(--pw-border);
+  border-radius: 1px;
+  color: var(--pw-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 0.4rem 0.75rem;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.pagination .page-link:hover {
+  background-color: var(--pw-badge-bg);
+  border-color: var(--pw-border);
+  color: var(--pw-text);
+  text-decoration: none;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--pw-accent);
+  border-color: var(--pw-accent);
+  color: #fff;
+}
+
+.pagination .page-item.disabled .page-link {
+  background: transparent;
+  border-color: var(--pw-border-light);
+  color: var(--pw-text-tertiary);
+}
+
+/* ==========================================
+   Family & Subgroup Cards (below wheel)
+   ========================================== */
+
+.pw-family-card {
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: 4px;
+  padding: 1rem 1.1rem;
+  height: 100%;
+}
+
+.pw-family-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--pw-border-light);
+}
+
+.pw-family-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pw-family-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.pw-family-name:hover {
+  text-decoration: underline;
+}
+
+.pw-family-count {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--pw-text-tertiary);
+  background: var(--pw-badge-bg);
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.pw-subgroup {
+  margin-bottom: 0.5rem;
+}
+
+.pw-subgroup:last-child {
+  margin-bottom: 0;
+}
+
+.pw-subgroup-name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--pw-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.3rem;
+}
+
+.pw-note-tag {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border-radius: 3px;
+  text-decoration: none;
+  border: 1px solid;
+  transition: opacity 0.15s;
+  line-height: 1.5;
+}
+
+.pw-note-tag:hover {
+  opacity: 0.75;
+  text-decoration: none;
+}
+
+/* ==========================================
+   Scent Circle (Fragrance Wheel)
+   ========================================== */
+.scent-circle-container {
+  display: flex;
+  justify-content: center;
+}
+
+.scent-circle-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-left: 3px solid #ccc;
+  border-radius: 2px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.scent-circle-tooltip strong {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.scent-circle-tooltip small {
+  color: var(--pw-text-secondary);
+}
+
+.scent-circle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.scent-circle-legend a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--pw-text-secondary);
+  transition: color 0.2s;
+}
+
+.scent-circle-legend a:hover {
+  color: var(--pw-text);
+  text-decoration: none;
+}
+
+.scent-circle-legend .legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ==========================================
+   Scent Circle: Note Detail Panel
+   ========================================== */
+.scent-circle-detail {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-left: 4px solid #ccc;
+  border-radius: 3px;
+  padding: 1.25rem 1.5rem;
+  min-width: 260px;
+  max-width: 340px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  z-index: 20;
+  animation: detailFadeIn 0.3s ease;
+}
+
+@keyframes detailFadeIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.scent-circle-detail .detail-route {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.scent-circle-detail .detail-route-item {
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pw-text-secondary);
+}
+
+.scent-circle-detail .detail-route-active {
+  font-weight: 700;
+}
+
+.scent-circle-detail .detail-route-sep {
+  font-size: 0.7rem;
+  color: var(--pw-text-tertiary);
+}
+
+.scent-circle-detail .detail-name {
+  font-size: 1.5rem;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.3rem;
+}
+
+.scent-circle-detail .detail-meta {
+  font-size: 0.78rem;
+  color: var(--pw-text-secondary);
+  margin-bottom: 0.6rem;
+}
+
+.scent-circle-detail .detail-type {
+  text-transform: capitalize;
+}
+
+.scent-circle-detail .detail-chars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
+.scent-circle-detail .detail-char-tag {
+  font-size: 0.62rem;
+  font-weight: 500;
+  padding: 0.15em 0.55em;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+
+.scent-circle-detail .detail-link {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.scent-circle-detail .detail-link:hover {
+  opacity: 0.7;
+  text-decoration: none;
+}
+
+.scent-circle-detail .detail-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  color: var(--pw-text-tertiary);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem;
+}
+
+.scent-circle-detail .detail-close:hover {
+  color: var(--pw-text);
+}
+
+.scent-circle-detail .detail-pairings {
+  margin-top: 0.5rem;
+}
+
+.scent-circle-detail .detail-pairings-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pw-text-secondary);
+  margin-bottom: 0.3rem;
+}
+
+.scent-circle-detail .detail-pairings-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.scent-circle-detail .detail-pairing-tag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border: 1.5px solid;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: background 0.2s;
+  background: transparent;
+}
+
+.scent-circle-detail .detail-pairing-tag:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Paired note glow on wheel */
+@keyframes pairedPulse {
+  0%, 100% { filter: saturate(1.1) brightness(1.05) drop-shadow(0 0 3px rgba(255, 215, 0, 0.4)); }
+  50% { filter: saturate(1.2) brightness(1.1) drop-shadow(0 0 6px rgba(255, 215, 0, 0.7)); }
+}
+
+.paired-glow {
+  animation: pairedPulse 2s ease-in-out infinite;
+}
+
+/* Override Bootstrap colored card backgrounds */
+.text-bg-primary, .text-bg-success, .text-bg-info, .text-bg-warning {
+  background-color: var(--pw-surface) !important;
+  color: var(--pw-text) !important;
+  border: 1px solid var(--pw-border) !important;
 }

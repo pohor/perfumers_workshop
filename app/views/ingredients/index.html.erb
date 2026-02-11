@@ -1,22 +1,16 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1>Ingredients</h1>
+  <h1>Ingredients <span class="badge bg-secondary fs-6 align-middle"><%= @pagy.count %></span></h1>
   <%= link_to "New Ingredient", new_ingredient_path, class: "btn btn-primary" %>
 </div>
 
 <div class="card mb-4">
-  <div class="card-body">
-    <%= form_tag ingredients_path, method: :get, class: "row g-3" do %>
-      <div class="col-md-5">
-        <%= text_field_tag :search, params[:search], class: "form-control", placeholder: "Search by name or CAS number..." %>
-      </div>
-      <div class="col-md-4">
-        <%= select_tag :ingredient_type,
-          options_for_select([["All Types", ""]] + Ingredient.ingredient_types.keys.map { |k| [k.humanize, k] }, params[:ingredient_type]),
-          class: "form-select" %>
-      </div>
-      <div class="col-md-3">
-        <%= submit_tag "Filter", class: "btn btn-outline-secondary w-100" %>
-      </div>
+  <div class="card-body py-2">
+    <%= form_tag ingredients_path, method: :get, class: "pw-filter-bar" do %>
+      <%= text_field_tag :search, params[:search], class: "form-control form-control-sm", placeholder: "Search by name or CAS number...", style: "flex:1; min-width:120px;" %>
+      <%= select_tag :ingredient_type,
+        options_for_select([["All Types", ""]] + Ingredient.ingredient_types.keys.map { |k| [k.humanize, k] }, params[:ingredient_type]),
+        class: "form-select form-select-sm", style: "width:auto;" %>
+      <%= submit_tag "Filter", class: "btn btn-sm btn-outline-secondary" %>
     <% end %>
   </div>
 </div>
@@ -57,5 +51,13 @@
 </div>
 
 <% if @ingredients.empty? %>
-  <p class="text-center text-muted">No ingredients found. <%= link_to "Add your first ingredient", new_ingredient_path %>.</p>
+  <div class="text-center py-5">
+    <i class="bi bi-droplet display-4 text-muted d-block mb-3"></i>
+    <p class="text-muted mb-2">No ingredients found.</p>
+    <%= link_to "Add your first ingredient", new_ingredient_path, class: "btn btn-outline-primary" %>
+  </div>
+<% else %>
+  <div class="d-flex justify-content-center mt-4">
+    <%== pagy_bootstrap_nav(@pagy) %>
+  </div>
 <% end %>
