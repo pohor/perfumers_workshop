@@ -90,6 +90,50 @@ SCENT_NOTES_BATCH3.each do |attrs|
 end
 puts "  Created #{ScentNote.count} scent notes (with batch 3)"
 
+# Seed Batch 4 Scent Notes (Rare Naturals, Modern Synthetics)
+require_relative "seeds/scent_notes_batch4"
+puts "Seeding batch 4 scent notes..."
+SCENT_NOTES_BATCH4.each do |attrs|
+  ScentNote.find_or_create_by!(name: attrs[:name]) do |note|
+    note.scent_family = attrs[:scent_family]
+    note.note_type = attrs[:note_type]
+    note.cas_number = attrs[:cas_number]
+    note.description = attrs[:description]
+    note.volatility = attrs[:volatility]
+    note.longevity = attrs[:longevity]
+    note.intensity = attrs[:intensity]
+    note.olfactive_profile = attrs[:olfactive_profile]
+    note.characteristics = attrs[:characteristics]
+    note.synonyms = attrs[:synonyms]
+    note.extraction_method = attrs[:extraction_method]
+    note.blending_tip = attrs[:blending_tip]
+    note.abc_profile = attrs[:abc_profile]
+  end
+end
+puts "  Created #{ScentNote.count} scent notes (with batch 4)"
+
+# Seed Batch 5 Scent Notes (Major Expansion)
+require_relative "seeds/scent_notes_batch5"
+puts "Seeding batch 5 scent notes..."
+SCENT_NOTES_BATCH5.each do |attrs|
+  ScentNote.find_or_create_by!(name: attrs[:name]) do |note|
+    note.scent_family = attrs[:scent_family]
+    note.note_type = attrs[:note_type]
+    note.cas_number = attrs[:cas_number]
+    note.description = attrs[:description]
+    note.volatility = attrs[:volatility]
+    note.longevity = attrs[:longevity]
+    note.intensity = attrs[:intensity]
+    note.olfactive_profile = attrs[:olfactive_profile]
+    note.characteristics = attrs[:characteristics]
+    note.synonyms = attrs[:synonyms]
+    note.extraction_method = attrs[:extraction_method]
+    note.blending_tip = attrs[:blending_tip]
+    note.abc_profile = attrs[:abc_profile]
+  end
+end
+puts "  Created #{ScentNote.count} scent notes (with batch 5)"
+
 # Update existing notes with expanded data (for re-seeding)
 puts "Updating scent notes with expanded data..."
 SCENT_NOTES_DATA.each do |attrs|
