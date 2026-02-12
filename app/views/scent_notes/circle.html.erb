@@ -1,3 +1,10 @@
+<% content_for :head do %>
+  <style>
+    /* Let the wheel page use full width */
+    main.container-lg { max-width: 100%; padding-left: 2rem; padding-right: 2rem; }
+  </style>
+<% end %>
+
 <div class="page-header d-flex justify-content-between align-items-center">
   <h1>Fragrance Wheel</h1>
   <div class="d-flex gap-2">
@@ -10,7 +17,7 @@
   <div class="col-12">
     <div class="card">
       <div class="card-body text-center py-4">
-        <%= render "scent_notes/scent_circle", size: 1400 %>
+        <%= render "scent_notes/scent_circle", size: 1800 %>
       </div>
     </div>
   </div>

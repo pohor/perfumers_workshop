@@ -1321,6 +1321,52 @@ nav.pagy-bootstrap {
   animation: pairedPulse 2s ease-in-out infinite;
 }
 
+/* ==========================================
+   Scent Connection Graph
+   ========================================== */
+.scent-graph-svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.scent-graph-node {
+  transition: opacity 0.2s;
+}
+
+.scent-graph-node:hover {
+  filter: brightness(1.1);
+}
+
+.scent-graph-edge {
+  transition: opacity 0.2s, stroke-width 0.2s;
+}
+
+.scent-graph-label {
+  font-family: 'Inter', sans-serif;
+}
+
+.scent-graph-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--pw-surface);
+  border: 1px solid var(--pw-border);
+  border-radius: 2px;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.scent-graph-tooltip strong {
+  font-weight: 600;
+}
+
+.scent-graph-tooltip small {
+  color: var(--pw-text-secondary);
+}
+
 /* Override Bootstrap colored card backgrounds */
 .text-bg-primary, .text-bg-success, .text-bg-info, .text-bg-warning {
   background-color: var(--pw-surface) !important;

@@ -95,6 +95,20 @@
       </div>
     <% end %>
 
+    <%# Scent Connection Graph %>
+    <% if @scent_note.abc_profile.present? && @connection_graph[:nodes].size > 1 %>
+      <div class="card mb-4">
+        <div class="card-body text-center py-4">
+          <h6 class="pw-section-heading text-center">Scent Connections</h6>
+          <div data-controller="scent-graph"
+               data-scent-graph-graph-value="<%= @connection_graph.to_json %>"
+               data-scent-graph-center-id-value="<%= @scent_note.id %>"
+               style="position:relative;">
+          </div>
+        </div>
+      </div>
+    <% end %>
+
     <%# Olfactive Profile Text + Characteristics %>
     <% if @scent_note.olfactive_profile.present? || @scent_note.characteristics.present? %>
       <div class="card mb-4">

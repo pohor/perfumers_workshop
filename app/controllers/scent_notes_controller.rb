@@ -19,6 +19,7 @@ class ScentNotesController < ApplicationController
 
   def show
     @suggested_pairings = @scent_note.suggested_pairings(limit: 300)
+    @connection_graph = ScentConnectionGraphBuilder.new(@scent_note).build
   end
 
   def circle
