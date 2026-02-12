@@ -226,18 +226,18 @@ export default class extends Controller {
     // Assemble: segments first, then labels on top
     svg.appendChild(segmentLayer)
 
-    // Ring divider circles
-    ;[innerR, subgroupR].forEach(r => {
-      const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle")
-      ring.setAttribute("cx", cx)
-      ring.setAttribute("cy", cy)
-      ring.setAttribute("r", r)
-      ring.setAttribute("fill", "none")
-      ring.setAttribute("stroke", "rgba(255,255,255,0.6)")
-      ring.setAttribute("stroke-width", "1.5")
-      ring.style.pointerEvents = "none"
-      svg.appendChild(ring)
-    })
+      // Ring divider circles
+      ;[innerR, subgroupR].forEach(r => {
+        const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle")
+        ring.setAttribute("cx", cx)
+        ring.setAttribute("cy", cy)
+        ring.setAttribute("r", r)
+        ring.setAttribute("fill", "none")
+        ring.setAttribute("stroke", "rgba(255,255,255,0.6)")
+        ring.setAttribute("stroke-width", "1.5")
+        ring.style.pointerEvents = "none"
+        svg.appendChild(ring)
+      })
 
     // Center circle — clickable to deselect
     const center = document.createElementNS("http://www.w3.org/2000/svg", "circle")
@@ -327,11 +327,11 @@ export default class extends Controller {
     // Subgroup + its notes
     allPaths.forEach(p => {
       if ((p.dataset.ring === "subgroup" || p.dataset.ring === "note") &&
-          this.matchSubgroup(p, fam.family, sg.name)) { p.style.opacity = "1"; p.style.filter = "none" }
+        this.matchSubgroup(p, fam.family, sg.name)) { p.style.opacity = "1"; p.style.filter = "none" }
     })
     allTexts.forEach(t => {
       if ((t.dataset.ring === "subgroup-label" || t.dataset.ring === "note-label") &&
-          this.matchSubgroup(t, fam.family, sg.name)) t.style.opacity = "1"
+        this.matchSubgroup(t, fam.family, sg.name)) t.style.opacity = "1"
     })
   }
 
@@ -469,7 +469,7 @@ export default class extends Controller {
 
   selectSubgroup(fam, sg) {
     if (this.selection && this.selection.type === "subgroup" &&
-        this.selection.family === fam.family && this.selection.subgroup === sg.name) {
+      this.selection.family === fam.family && this.selection.subgroup === sg.name) {
       this.deselect()
       return
     }
@@ -491,13 +491,13 @@ export default class extends Controller {
     // Highlight: the subgroup + all its child notes
     allPaths.forEach(p => {
       if ((p.dataset.ring === "subgroup" || p.dataset.ring === "note") &&
-          this.matchSubgroup(p, fam.family, sg.name)) {
+        this.matchSubgroup(p, fam.family, sg.name)) {
         this.highlightPath(p)
       }
     })
     allTexts.forEach(t => {
       if ((t.dataset.ring === "subgroup-label" || t.dataset.ring === "note-label") &&
-          this.matchSubgroup(t, fam.family, sg.name)) {
+        this.matchSubgroup(t, fam.family, sg.name)) {
         this.highlightLabel(t)
       }
     })
@@ -667,7 +667,7 @@ export default class extends Controller {
 
   showSubgroupPanel(fam, sg) {
     const noteList = sg.notes.map(n =>
-      `<a href="/scent_notes/${n.id}" class="detail-char-tag" style="background:${fam.color}33;color:${fam.textColor};text-decoration:none">${n.name}</a>`
+      `<a href="/scent_notes/${n.slug || n.id}" class="detail-char-tag" style="background:${fam.color}33;color:${fam.textColor};text-decoration:none">${n.name}</a>`
     ).join("")
 
     this.detailPanel.innerHTML = `
@@ -721,7 +721,7 @@ export default class extends Controller {
       ${note.noteType ? `<div class="detail-meta"><span class="detail-type">${note.noteType} note</span>${note.volatility ? ` · <span>${note.volatility}</span>` : ""}</div>` : ""}
       ${chars ? `<div class="detail-chars">${chars}</div>` : ""}
       ${pairingsHtml}
-      <a href="/scent_notes/${note.id}" class="detail-link" style="color:${fam.textColor}">
+      <a href="/scent_notes/${note.slug || note.id}" class="detail-link" style="color:${fam.textColor}">
         View full profile <span>→</span>
       </a>
       <button class="detail-close" onclick="this.closest('.scent-circle-detail').style.display='none'">×</button>

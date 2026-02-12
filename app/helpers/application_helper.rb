@@ -32,13 +32,13 @@ module ApplicationHelper
     current_chars = Array(params[:characteristics])
     if current_chars.include?(characteristic)
       # Already active — link removes it
-      new_chars = current_chars - [characteristic]
+      new_chars = current_chars - [ characteristic ]
       new_params = request.query_parameters.except("characteristics")
       new_params["characteristics"] = new_chars if new_chars.any?
       link_to characteristic, scent_notes_path(new_params),
         class: "char-tag char-tag-active", style: char_tag_style(characteristic)
     else
-      new_chars = current_chars + [characteristic]
+      new_chars = current_chars + [ characteristic ]
       link_to characteristic, scent_notes_path(request.query_parameters.merge("characteristics" => new_chars)),
         class: "char-tag", style: char_tag_style(characteristic)
     end
@@ -173,7 +173,7 @@ module ApplicationHelper
   }.freeze
 
   def scent_circle_data
-    all_notes = ScentNote.select(:id, :name, :scent_family, :note_type, :volatility, :characteristics)
+    all_notes = ScentNote.select(:id, :name, :scent_family, :note_type, :volatility, :characteristics, :slug)
                          .group_by(&:scent_family)
 
     # Build pairing lookup: note_id → [{ id:, name:, harmonyType: }]
@@ -194,6 +194,7 @@ module ApplicationHelper
       build_note = ->(n) {
         { id: n.id, name: n.name, noteType: n.note_type&.humanize,
           volatility: n.volatility&.humanize,
+          slug: n.slug,
           chars: n.characteristics.to_s.split(",").map(&:strip).first(4),
           pairings: pairings_map[n.id] }
       }
