@@ -1,4 +1,5 @@
 class ScentNote < ApplicationRecord
+  include Sluggable
   alias_attribute :manufacturer, :producer
   alias_attribute :origin, :geographic_origin
   alias_attribute :manufacturer, :producer

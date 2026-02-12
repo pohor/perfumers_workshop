@@ -1,4 +1,5 @@
 class Ingredient < ApplicationRecord
+  include Sluggable
   enum :ingredient_type, {
     essential_oil: 0, absolute: 1, concrete: 2,
     synthetic: 3, isolate: 4, tincture: 5,

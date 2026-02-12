@@ -57,7 +57,7 @@ class ScentNotesController < ApplicationController
   private
 
   def set_scent_note
-    @scent_note = ScentNote.find_by(id: params[:id])
+    @scent_note = ScentNote.find_by(slug: params[:id])
     unless @scent_note
       redirect_to scent_notes_path, alert: "That scent note no longer exists."
     end

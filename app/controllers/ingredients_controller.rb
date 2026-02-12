@@ -48,7 +48,7 @@ class IngredientsController < ApplicationController
   private
 
   def set_ingredient
-    @ingredient = Ingredient.find(params[:id])
+    @ingredient = Ingredient.find_by!(slug: params[:id])
   end
 
   def ingredient_params

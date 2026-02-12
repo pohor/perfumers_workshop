@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_11_194613) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_12_170128) do
   create_table "formula_ingredients", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "formula_id", null: false
     t.bigint "ingredient_id", null: false
@@ -36,7 +36,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_194613) do
     t.integer "ifra_category"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug"
     t.index ["parent_id"], name: "fk_rails_53702f6ce5"
+    t.index ["slug"], name: "index_formulas_on_slug", unique: true
     t.index ["user_id", "name"], name: "index_formulas_on_user_id_and_name"
     t.index ["user_id"], name: "index_formulas_on_user_id"
   end
@@ -49,8 +51,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_194613) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug"
     t.index ["cas_number"], name: "index_ifra_ingredients_on_cas_number"
     t.index ["name"], name: "index_ifra_ingredients_on_name"
+    t.index ["slug"], name: "index_ifra_ingredients_on_slug", unique: true
   end
 
   create_table "ifra_limits", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -87,9 +91,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_194613) do
     t.string "cost_unit", default: "ml"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug"
     t.index ["cas_number"], name: "index_ingredients_on_cas_number"
     t.index ["ingredient_type"], name: "index_ingredients_on_ingredient_type"
     t.index ["name"], name: "index_ingredients_on_name"
+    t.index ["slug"], name: "index_ingredients_on_slug", unique: true
   end
 
   create_table "inventory_items", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -145,10 +151,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_11_194613) do
     t.string "botanical_source"
     t.string "geographic_origin"
     t.string "producer"
+    t.string "slug"
     t.index ["ifra_ingredient_id"], name: "index_scent_notes_on_ifra_ingredient_id"
     t.index ["name"], name: "index_scent_notes_on_name", unique: true
     t.index ["note_type"], name: "index_scent_notes_on_note_type"
     t.index ["scent_family"], name: "index_scent_notes_on_scent_family"
+    t.index ["slug"], name: "index_scent_notes_on_slug", unique: true
   end
 
   create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

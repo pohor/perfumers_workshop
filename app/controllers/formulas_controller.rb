@@ -75,7 +75,7 @@ class FormulasController < ApplicationController
   private
 
   def set_formula
-    @formula = current_user.formulas.find(params[:id])
+    @formula = current_user.formulas.find_by!(slug: params[:id])
   end
 
   def formula_params

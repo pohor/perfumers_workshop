@@ -1,4 +1,5 @@
 class Formula < ApplicationRecord
+  include Sluggable
   belongs_to :user
   belongs_to :parent, class_name: "Formula", optional: true
   has_many :versions, class_name: "Formula", foreign_key: :parent_id

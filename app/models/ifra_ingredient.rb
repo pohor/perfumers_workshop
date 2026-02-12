@@ -1,4 +1,5 @@
 class IfraIngredient < ApplicationRecord
+  include Sluggable
   has_many :ifra_limits, dependent: :destroy
   has_many :scent_notes
 

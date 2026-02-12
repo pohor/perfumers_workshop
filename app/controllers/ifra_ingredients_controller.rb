@@ -6,7 +6,7 @@ class IfraIngredientsController < ApplicationController
   end
 
   def show
-    @ifra_ingredient = IfraIngredient.find(params[:id])
+    @ifra_ingredient = IfraIngredient.find_by!(slug: params[:id])
     @ifra_limits = @ifra_ingredient.ifra_limits.order(:category)
   end
 end
