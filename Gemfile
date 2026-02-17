@@ -21,7 +21,7 @@ gem "jbuilder"
 gem "devise", "~> 4.9"
 
 # Pagination [https://github.com/ddnexus/pagy]
-gem "pagy", "~> 9.0"
+gem "pagy", "~> 43.2"
 
 # Search/filtering [https://github.com/activerecord-hackery/ransack]
 gem "ransack", "~> 4.2"
